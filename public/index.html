@@ -172,7 +172,7 @@ body.admin #store{display:none}
 .lock{max-width:560px;margin:40px auto;text-align:center}
 .lock p{color:var(--mut)}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 0;text-align:left!important}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}}
-.admlink{display:none}body.can .admlink{display:inline-flex}
+.admlink{display:none}body.can .admlink{display:inline-flex}.loginlink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #ffffff66;border-radius:10px;color:#fff;text-decoration:none;font-weight:600;font-size:15px}.loginlink:hover,.loginlink:focus-visible{background:#ffffff22}body.can .loginlink{display:none}
 @media(max-width:600px){.fgrid{grid-template-columns:minmax(0,1fr)}.ocard{grid-template-columns:minmax(0,1fr)}.ocard .side{justify-items:start}}
 .announce{background:var(--or);color:#fff;text-align:center;font-weight:500;font-size:14px;padding:8px 16px}
 .brand{color:var(--or);font-weight:700;font-size:13px}
@@ -432,6 +432,7 @@ video.hphoto{background:#000}
 <nav>
   <a class="logo" href="#top"><i id="logoMark">T</i><span class="shopname">WORKMGL</span></a>
   <div class="links"><a href="#shop">Бүтээгдэхүүн</a><a href="#size" data-sec="size">Хэмжээ</a><a href="#delivery" data-sec="delivery">Хүргэлт</a><a href="#faq" data-sec="faq">Асуулт</a><a href="#contact" data-sec="contact">Холбоо барих</a></div>
+  <a class="loginlink" href="#admin">Нэвтрэх</a>
   <a class="btn w admlink" href="#admin" style="min-height:44px">Админ</a>
   <button class="cartbtn" id="openCart" aria-label="Сагс нээх">Сагс <b id="count">0</b></button>
 </nav>
