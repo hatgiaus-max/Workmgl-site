@@ -426,6 +426,7 @@ video.hphoto{background:#000}
 <meta property="og:image" content="og.png">
 <script>window.__fb=new Promise(r=>window.__fbres=r);window.claude={fb:true,use:async n=>{const f=await window.__fb;return f[n]??null}};</script>
 <script src="store.js"></script>
+<script src="qpay.js" defer></script>
 </head>
 <body>
 <div class="announce" id="ann" hidden></div>
@@ -1141,6 +1142,7 @@ $("order").addEventListener("submit",async e=>{e.preventDefault();
  <div class="bigbtns"><button class="btn o wide" type="button" data-copy="1">1. Захиалгыг хуулах</button>${mm?`<a class="btn line wide" href="https://m.me/${esc(mm)}">2. Messenger нээж буулгах</a>`:""}<a class="btn line wide" href="tel:${esc(tel)}">Эсвэл залгах: ${esc(CFG.phone)}</a></div>
  <pre class="otext">${esc(lastText)}</pre>`;
  setStep(3);
+ if(saved&&o.pay==="QPay"&&window.wmQpay)window.wmQpay(o.id,$("st3"));
  if(saved){cart=[];cp=null;$("cpin").value="";$("cpmsg").textContent="";$("nt").value="";renderCart()}
 });
 $("st3").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;

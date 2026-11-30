@@ -1,6 +1,7 @@
 // WORKMGL backend core: document store + admin auth + file uploads.
 // Storage is injected (Netlify Blobs in production, in-memory map in tests).
 import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
+import { telegramSend, orderMessage, paidMessage, qpayOn, qpayInvoice, qpayPaidAmount, callbackSig } from "./integrations.mjs";
 
 export const CHUNK = 3 * 1024 * 1024; // upload/serve chunk size (stays under proxy body limits)
 const MAX_FILE = 60 * 1024 * 1024;
@@ -114,7 +115,7 @@ async function batchRead(store, admin, reads) {
   return json(200, { results: out });
 }
 
-async function writeDoc(store, admin, body) {
+async function writeDoc(store, admin, body, after) {
   const p = parsePath(body && body.path);
   if (!p) return json(400, { error: "bad_path" });
   const op = body.op;
@@ -126,6 +127,7 @@ async function writeDoc(store, admin, body) {
     const exists = await store.get(p.key, { type: "json" });
     if (exists != null) return json(403, { error: "forbidden" });
     await store.setJSON(p.key, body.data);
+    if (after) after(body.data);
     return json(200, { ok: true });
   }
 
@@ -229,9 +231,85 @@ async function serveBlob(store, req, id) {
   return new Response(stream, { status: 200, headers: { ...base, "content-length": String(meta.size) } });
 }
 
+/* ---------- payments ---------- */
+const ORDER_ID = /^[A-Za-z0-9_-]{4,80}$/;
+
+async function markPaid(ctx, key, order, amount, paymentId) {
+  const fresh = (await ctx.store.get(key, { type: "json" })) || order;
+  if (fresh.paid) return fresh;
+  const next = { ...fresh, paid: true, status: fresh.status === "new" ? "ok" : fresh.status, paidAt: new Date().toISOString(), payment: { provider: "qpay", amount, id: paymentId || "" } };
+  await ctx.store.setJSON(key, next);
+  // take the sold items out of stock
+  for (const it of Array.isArray(next.items) ? next.items : []) {
+    const pk = parsePath("products/" + it.id);
+    if (!pk) continue;
+    const prod = await ctx.store.get(pk.key, { type: "json" });
+    if (prod && typeof prod.stock === "number") await ctx.store.setJSON(pk.key, { ...prod, stock: Math.max(0, prod.stock - (Number(it.q) || 0)) });
+  }
+  ctx.later(telegramSend(ctx.env, ctx.store, ctx.fetch, paidMessage(next, amount)));
+  return next;
+}
+
+async function loadOrder(store, id) {
+  if (!ORDER_ID.test(id || "")) return null;
+  const key = `doc/orders/${id}`;
+  const o = await store.get(key, { type: "json" });
+  return o ? { key, o } : null;
+}
+
+async function syncPayment(ctx, id) {
+  const got = await loadOrder(ctx.store, id);
+  if (!got) return { status: 404 };
+  if (got.o.paid) return { paid: true };
+  const inv = await ctx.store.get(`qpay/${id}`, { type: "json" });
+  if (!inv || !inv.invoice_id) return { paid: false };
+  const { amount, paymentId } = await qpayPaidAmount(ctx.env, ctx.store, ctx.fetch, inv.invoice_id);
+  if (amount > 0 && amount + 0.5 >= Math.round(Number(got.o.total) || 0)) {
+    await markPaid(ctx, got.key, got.o, amount, paymentId);
+    return { paid: true };
+  }
+  return { paid: false };
+}
+
+async function payRoute(ctx, req, url, route, body) {
+  const env = ctx.env;
+  if (route === "pay/config") return json(200, { qpay: qpayOn(env) });
+  if (!qpayOn(env)) return json(503, { error: "qpay_not_configured" });
+  if (req.method === "POST" && route === "qpay/invoice") {
+    const { id } = await body();
+    const got = await loadOrder(ctx.store, id);
+    if (!got) return json(404, { error: "not_found" });
+    if (got.o.paid) return json(200, { paid: true });
+    if (!(Number(got.o.total) > 0)) return json(400, { error: "bad_amount" });
+    const inv = await qpayInvoice(env, ctx.store, ctx.fetch, got.o, ctx.apiBase);
+    return json(200, { paid: false, qr_image: inv.qr_image, short_url: inv.short_url, urls: inv.urls, amount: inv.amount });
+  }
+  if (req.method === "GET" && route === "qpay/check") {
+    const r = await syncPayment(ctx, url.searchParams.get("id"));
+    return r.status === 404 ? json(404, { error: "not_found" }) : json(200, { paid: !!r.paid });
+  }
+  if (route === "qpay/callback") {
+    const id = url.searchParams.get("id") || "";
+    if (!safeEq(url.searchParams.get("s") || "", callbackSig(env, id))) return new Response("FORBIDDEN", { status: 403 });
+    await syncPayment(ctx, id);
+    return new Response("SUCCESS", { status: 200, headers: { "content-type": "text/plain" } });
+  }
+  return json(404, { error: "not_found" });
+}
+
 /* ---------- router ---------- */
-export async function handle(req, { store, env }) {
+export async function handle(req, { store, env, fetch = globalThis.fetch, waitUntil, apiBase }) {
   const url = new URL(req.url);
+  const pending = [];
+  const later = (p) => { const q = Promise.resolve(p).catch(() => {}); if (waitUntil) waitUntil(q); else pending.push(q); };
+  const ctx = { store, env, fetch, later, apiBase: (apiBase || env.PUBLIC_API_URL || "https://workmgl-api.netlify.app").replace(/\/+$/, "") };
+  const res = await route_(req, url, ctx);
+  if (pending.length) await Promise.all(pending);
+  return res;
+}
+
+async function route_(req, url, ctx) {
+  const { store, env } = ctx;
   const route = url.pathname.replace(/^\/api\/?/, "").replace(/\/+$/, "");
   const method = req.method;
 
@@ -250,7 +328,8 @@ export async function handle(req, { store, env }) {
     if (method === "GET" && route === "me") return json(200, { signedIn: admin, admin, email: who ? who.email : "" });
     if (method === "POST" && route === "login") return login(env, await body());
     if (method === "POST" && route === "read") return batchRead(store, admin, (await body()).reads);
-    if (method === "POST" && route === "write") return writeDoc(store, admin, await body());
+    if (method === "POST" && route === "write") return writeDoc(store, admin, await body(), (o) => ctx.later(telegramSend(env, store, ctx.fetch, orderMessage(o))));
+    if (route === "pay/config" || route.startsWith("qpay/")) return payRoute(ctx, req, url, route, body);
 
     if (route.startsWith("upload/")) {
       if (!admin) return json(403, { error: "forbidden" });
