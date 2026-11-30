@@ -14,7 +14,8 @@ export default async (req, context) => {
     QPAY_BASE_URL: Netlify.env.get("QPAY_BASE_URL"),
     PUBLIC_API_URL: Netlify.env.get("PUBLIC_API_URL"),
   };
-  return handle(req, { store, env, waitUntil: context && context.waitUntil ? (p) => context.waitUntil(p) : undefined });
+  // Notifications are awaited before responding: background work may be frozen once the response is sent.
+  return handle(req, { store, env });
 };
 
 export const config = { path: ["/api", "/api/*"] };
