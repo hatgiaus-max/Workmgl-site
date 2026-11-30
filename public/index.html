@@ -321,6 +321,7 @@ body.noscroll{overflow:hidden}
 .next{padding-left:20px;display:grid;gap:10px;margin:18px 0}
 .paynow{border:2px solid var(--or);border-radius:14px;padding:14px;margin:12px 0;text-align:center}.paynow h4{margin:0 0 8px;font-size:18px}.payqr{width:220px;max-width:70vw;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px;padding:6px}.payrows,.payref{display:grid;gap:6px;text-align:left;margin:10px 0}.payrows div,.payref{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.payrows span,.payref span{color:var(--mut);min-width:96px;font-size:14px}.payref{background:var(--soft);border-radius:10px;padding:8px 10px}.paynow .mini-btn{margin-left:auto}
 .trackf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) auto;gap:10px;align-items:end}.trackf label{display:grid;gap:6px;font-weight:600;font-size:14px}.trackf input{min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;padding:0 12px;width:100%}.trk{margin-top:16px;border:1.5px solid var(--line);border-radius:14px;padding:16px}.trk h3{margin:0 0 12px}.trsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0 0 12px;counter-reset:t}.trsteps li{counter-increment:t;font-size:13px;line-height:1.25;overflow-wrap:anywhere;text-align:center;padding-top:34px;position:relative;color:var(--mut)}.trsteps li:before{content:counter(t);position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:99px;display:grid;place-items:center;background:var(--soft);font-weight:700}.trsteps li.on{color:var(--ink);font-weight:700}.trsteps li.on:before{background:var(--or);color:#fff}.tritems{margin:8px 0;padding-left:18px}footer .trlink{color:inherit;font-weight:700}@media(max-width:600px){.trackf{grid-template-columns:minmax(0,1fr)}.trsteps li{font-size:11.5px}}
+#sort{min-height:44px;font-size:16px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}.mlinks{display:none}.pq{margin-top:6px;border:1.5px solid var(--ok,#1a7f4b);color:var(--ok,#1a7f4b);background:transparent;border-radius:8px;padding:4px 8px;font-weight:700;font-size:13px;cursor:pointer;min-height:32px;white-space:nowrap}.tellink{text-decoration:none}@media(max-width:900px){.mlinks{display:flex;flex-basis:100%;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px -4px -2px;padding:0 4px 2px}.mlinks::-webkit-scrollbar{display:none}.mlinks a{flex:none;color:#fff;text-decoration:none;font-size:14px;padding:6px 12px;border:1px solid #ffffff40;border-radius:99px;white-space:nowrap}}@media(max-width:700px){.cus{text-align:right;min-width:0}#cats,#ofilter,#pfilter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}#cats .chip,#ofilter .chip,#pfilter .chip{flex:none}#sort{width:100%}}@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .body{padding:10px;gap:6px}.card .pdesc{display:none}.body h3{font-size:14px}.price{flex-wrap:wrap;gap:0 6px}.price b{font-size:15px}.price s{font-size:12px}.card .szline{font-size:12px}.card .add{min-height:42px;font-size:14px;padding:0 6px}.card .tag,.card .temp{font-size:11px;top:8px;padding:3px 6px}.card .tag{left:8px}.card .temp{right:8px}}
 .sumbox{background:var(--soft);border-radius:12px;padding:12px 14px;display:grid;gap:6px;font-size:15px;margin-bottom:12px}
 .sumbox div{display:flex;justify-content:space-between;gap:10px}.sumbox .tot{border-top:1px solid var(--line);padding-top:8px;font-size:17px}
 .bigbtns{display:grid;gap:10px;margin:16px 0}
@@ -445,6 +446,7 @@ video.hphoto{background:#000}
   <a class="loginlink" href="#admin">Нэвтрэх</a>
   <a class="btn w admlink" href="#admin" style="min-height:44px">Админ</a>
   <button class="cartbtn" id="openCart" aria-label="Сагс нээх">Сагс <b id="count">0</b></button>
+<div class="mlinks" aria-label="Цэс"><a href="#shop">Бараа</a><a href="#size" data-sec="size">Хэмжээ</a><a href="#delivery" data-sec="delivery">Хүргэлт</a><a href="#track">Захиалга шалгах</a><a href="#faq" data-sec="faq">Асуулт</a><a href="#contact" data-sec="contact">Холбоо барих</a></div>
 </nav>
 
 <div id="store">
@@ -512,6 +514,7 @@ video.hphoto{background:#000}
       <div><h2 data-k="shopTitle">Бүтээгдэхүүн</h2><p data-k="shopSub">Өвөл, бороо, ажлын талбайд зориулсан Workman-ы шилдэг загварууд</p></div>
       <div class="tools">
         <input id="q" type="search" placeholder="Хайх: хүрэм, гутал…" aria-label="Бүтээгдэхүүн хайх">
+        <select id="sort" aria-label="Эрэмбэлэх"><option value="">Санал болгох</option><option value="pa">Үнэ: багаас их</option><option value="pd">Үнэ: ихээс бага</option><option value="sale">Хямдралтай эхэндээ</option></select>
       </div>
     </div>
     <div class="tools" id="cats" role="group" aria-label="Ангилал" style="margin-bottom:22px"></div>
@@ -792,7 +795,7 @@ video.hphoto{background:#000}
           <div class="seg"><label><input type="radio" name="mth" value="del" checked> Хүргэлтээр</label><label id="pickLbl"><input type="radio" name="mth" value="pick"> Очиж авах</label></div>
           <p class="hint" id="pickInfo" hidden></p>
         </fieldset>
-        <label for="ad" id="adWrap">Хүргэх хаяг<textarea id="ad" rows="2" placeholder="Дүүрэг, хороо, байр, орц, тоот"></textarea></label>
+        <label for="ad" id="adWrap">Хүргэх хаяг<textarea id="ad" rows="2" autocomplete="street-address" placeholder="Дүүрэг, хороо, байр, орц, тоот"></textarea></label>
         <fieldset class="fs"><legend>Төлбөрийн хэлбэр</legend><div class="paylist" id="payList"></div></fieldset>
         <details class="more"><summary>Купон код эсвэл нэмэлт тайлбар</summary>
           <div class="cprow"><input id="cpin" placeholder="Купон код" aria-label="Купон код" maxlength="16"><button type="button" class="mini-btn" id="cpbtn">Ашиглах</button></div>
@@ -963,14 +966,15 @@ const find=id=>P.find(x=>x.id===id);
 const renderCats=()=>{const cs=["Бүгд",...new Set(shopP().map(p=>p.cat))];if(!cs.includes(cat))cat="Бүгд";$("cats").innerHTML=cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("")};
 const renderGrid=()=>{
  if(!ready){$("grid").innerHTML=`<div class="empty">Бараа ачаалж байна…</div>`;return}
- const list=shopP().filter(p=>(cat==="Бүгд"||p.cat===cat)&&(p.n+p.d+p.cat).toLowerCase().includes(q));
+ const srt=$("sort").value,list=shopP().filter(p=>(cat==="Бүгд"||p.cat===cat)&&(p.n+p.d+p.cat+" "+(p.brand||"")).toLowerCase().includes(q))
+  .map((p,i)=>({p,i})).sort((a,b)=>(a.p.stock===0)-(b.p.stock===0)||(srt==="pa"?a.p.p-b.p.p:srt==="pd"?b.p.p-a.p.p:srt==="sale"?((b.p.o>b.p.p)-(a.p.o>a.p.p)):0)||a.i-b.i).map(x=>x.p);
  $("grid").innerHTML=list.length?list.map(p=>{
   const sz=p.sizes;pick[p.id]=sz[0];
   const out=p.stock===0;
   return `<article class="card"><div class="pic" data-open="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.n)} дэлгэрэнгүй">${look(p)}${out?`<span class="tag" style="background:#666">Дууссан</span>`:p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}${p.t!=null?`<span class="temp">${p.t}°C</span>`:""}</div>
-  <div class="body">${p.brand?`<small class="brand">${esc(p.brand)}</small>`:""}<h3 data-open="${esc(p.id)}" class="ptitle">${esc(p.n)}</h3><p>${esc(p.d)}</p>
+  <div class="body">${p.brand?`<small class="brand">${esc(p.brand)}</small>`:""}<h3 data-open="${esc(p.id)}" class="ptitle">${esc(p.n)}</h3>${p.d?`<p class="pdesc">${esc(p.d)}</p>`:""}
   <div class="price"><b>${mnt(p.p)}</b>${p.o>p.p?`<s>${mnt(p.o)}</s>`:""}</div>
-  <p class="szline">Хэмжээ: ${sz.map(s=>szLeft(p,s)===0?`<s title="Дууссан">${esc(s)}</s>`:esc(s)).join(", ")}</p>
+  ${out?"":`<p class="szline">Хэмжээ: ${sz.filter(s=>szLeft(p,s)!==0).map(esc).join(", ")}</p>`}
   ${out?`<button class="add" disabled style="opacity:.5;cursor:not-allowed">Дууссан</button>`:sz.length===1?`<button class="add" data-add="${esc(p.id)}">Сагсанд нэмэх</button>`:`<button class="add" data-open="${esc(p.id)}">Хэмжээ сонгох</button>`}</div></article>`}).join("")
   :`<div class="empty">${shopP().length?`“${esc(q)}” гэсэн бараа олдсонгүй. Өөр үгээр хайгаад үзээрэй.`:"Одоогоор бараа нэмэгдээгүй байна."}</div>`;
 };
@@ -1021,6 +1025,7 @@ const addToCart=(id,sz,qn,quiet)=>{const p=find(id);if(!p||p.stock===0)return;co
  const cb=$("openCart");cb.classList.remove("bump");void cb.offsetWidth;cb.classList.add("bump");
  if(!quiet)toast(`${p.n} (${sz}) сагсанд нэмэгдлээ`,"Сагс харах",()=>open(true))};
 $("cats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;renderCats();renderGrid()});
+$("sort").addEventListener("change",()=>renderGrid());
 $("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();renderGrid()});
 $("grid").addEventListener("click",e=>{
  const s=e.target.closest(".sz");if(s){pick[s.dataset.id]=s.dataset.s;renderGrid();return}
@@ -1271,7 +1276,7 @@ const renderOrders=()=>{
  const cnt=k=>k==="all"?base.length:base.filter(o=>o.status===k).length;
  $("ofilter").innerHTML=[["all","Бүгд"],...Object.entries(ST)].map(([k,v])=>`<button class="chip" data-of="${k}" aria-pressed="${ofil===k}">${v} <span class="cn">${cnt(k)}</span></button>`).join("");
  const ol=ofil==="all"?base:base.filter(o=>o.status===ofil);
- $("otable").innerHTML=ol.map(o=>`<tr data-ok="${esc(o._doc)}|${esc(o.id)}" tabindex="0"><td><b>${ordNo(o)}</b>${o._doc==="sample"?' <span class="badge b-cancel">жишээ</span>':""}</td><td>${fmtDate(o.at)}</td><td><b>${esc(o.name)}</b><br><span class="msg">${esc(o.phone)}</span><br><span class="msg oitems">🛍 ${esc(itemsTxt(o))}</span></td><td>${o.method==="pick"?"Очиж авна":"Хүргэлт"}</td><td>${esc(o.pay||"—")} ${o.paid?'<span class="badge b-done">Төлсөн</span>':'<span class="badge b-new">Төлөөгүй</span>'}</td><td class="r"><b>${mnt(o.total)}</b></td><td>${badge(o.status)}</td><td>${NEXT[o.status]?`<button class="nx" type="button" data-nx="${esc(o._doc)}|${esc(o.id)}|${NEXT[o.status][0]}">${NEXT[o.status][1]}</button>`:"—"}</td></tr>`).join("")||`<tr><td colspan="8"><div class="empty">Тохирох захиалга олдсонгүй.</div></td></tr>`;
+ $("otable").innerHTML=ol.map(o=>`<tr data-ok="${esc(o._doc)}|${esc(o.id)}" tabindex="0"><td><b>${ordNo(o)}</b>${o._doc==="sample"?' <span class="badge b-cancel">жишээ</span>':""}</td><td>${fmtDate(o.at)}</td><td><div class="cus"><b>${esc(o.name)}</b><br><a class="msg tellink" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,""))}">📞 ${esc(o.phone)}</a>${o.addr?`<br><span class="msg">📍 ${esc(String(o.addr).slice(0,70))}</span>`:""}<br><span class="msg oitems">🛍 ${esc(itemsTxt(o))}</span></div></td><td>${o.method==="pick"?"Очиж авна":"Хүргэлт"}</td><td>${esc(o.pay||"—")} ${o.paid?'<span class="badge b-done">Төлсөн</span>':`<span class="badge b-new">Төлөөгүй</span>${o.status!=="cancel"?`<br><button class="pq" type="button" data-pq="${esc(o._doc)}|${esc(o.id)}">✓ Төлбөр орсон</button>`:""}`}</td><td class="r"><b>${mnt(o.total)}</b></td><td>${badge(o.status)}</td><td>${NEXT[o.status]?`<button class="nx" type="button" data-nx="${esc(o._doc)}|${esc(o.id)}|${NEXT[o.status][0]}">${NEXT[o.status][1]}</button>`:"—"}</td></tr>`).join("")||`<tr><td colspan="8"><div class="empty">Тохирох захиалга олдсонгүй.</div></td></tr>`;
  label("otable");
 };
 const renderProducts=()=>{
@@ -1336,6 +1341,7 @@ const openOrder=(key,refresh)=>{
  const nx=NEXT[o.status];
  $("shOrd").innerHTML=`<div class="ohead"><div><b class="big">${ordNo(o)}</b><p class="msg">${fmtDate(o.at)}${o._doc==="manual"?" · гараар нэмсэн":o._doc==="sample"?" · жишээ":" · вэбсайтаас"}</p></div>${badge(o.status)}</div>
  <a class="callbig" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,""))}">Залгах: ${esc(o.phone)}</a>
+ <button class="mini-btn" type="button" data-cpdel="1" style="margin:-4px 0 12px">📋 Хүргэлтийн мэдээлэл хуулах (жолоочид илгээх)</button>
  <div class="ostat">${nx?`<p><b>Дараагийн алхам:</b> ${nx[2]}.</p><button class="btn o" type="button" data-ost="${nx[0]}">${nx[1]}</button>`:`<p>${o.status==="done"?"Энэ захиалга дууссан.":"Энэ захиалга цуцлагдсан."}</p>`}
  <button class="paidbtn ${o.paid?"on":""}" type="button" data-paid="1"><i>${o.paid?"✓":""}</i>${o.paid?"Төлбөр орсон":"Төлбөр ороогүй байна · дарж тэмдэглэх"}</button>
  <details><summary>Төлвийг гараар солих эсвэл цуцлах</summary><div class="steps2" style="margin-top:10px">${["new","ok","ship","done"].map(k=>`<button class="stp ${o.status===k?"on":""}" data-ost="${k}">${ST[k]}</button>`).join("")}<button class="stp x2 ${o.status==="cancel"?"on":""}" data-ost="cancel">Цуцлах</button></div></details></div>
@@ -1350,11 +1356,13 @@ const openOrder=(key,refresh)=>{
 $("shOrd").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!openKey||!db)return;const key=openKey;
  try{
   if(b.dataset.ost){await patchOrder(key,o=>({...o,status:b.dataset.ost}));toast("Төлөв: "+ST[b.dataset.ost])}
-  if(b.dataset.paid){await patchOrder(key,o=>({...o,paid:!o.paid}));toast("Төлбөрийн төлөв шинэчлэгдлээ")}
+  if(b.dataset.cpdel){const o=getOrd(key);if(!o)return;const t=`${ordNo(o)} · ${o.name} · ${o.phone}\n${o.method==="pick"?"Дэлгүүрээс очиж авна":"Хаяг: "+(o.addr||"")}${o.note?"\nТайлбар: "+o.note:""}\n${(o.items||[]).map(i=>`• ${i.n} (${i.s}) × ${num(i.q)}`).join("\n")}\n${o.paid?"Төлбөр төлөгдсөн":"Авах дүн: "+mnt(o.total)}`;try{await navigator.clipboard.writeText(t);toast("Хүргэлтийн мэдээлэл хуулагдлаа")}catch(err){toast("Хуулж чадсангүй")}return}
+  if(b.dataset.paid){await patchOrder(key,o=>({...o,paid:!o.paid,status:!o.paid&&o.status==="new"?"ok":o.status}));toast("Төлбөрийн төлөв шинэчлэгдлээ")}
   if(b.dataset.savenote){const t=$("anote").value.slice(0,300);await patchOrder(key,o=>({...o,anote:t}));toast("Тэмдэглэл хадгалагдлаа")}
   if(b.dataset.odel){if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Үнэхээр устгах уу?";return}await patchOrder(key,()=>null);closeSheet();toast("Захиалга устгагдлаа")}
  }catch(err){toast("Хадгалж чадсангүй, дахин оролдоно уу")}});
-const rowOpen=async e=>{const nb=e.target.closest("[data-nx]");if(nb){if(e.type!=="click")return;const [d,id,st]=nb.dataset.nx.split("|");nb.disabled=true;try{await patchOrder(d+"|"+id,o=>({...o,status:st}));toast("Төлөв: "+ST[st])}catch(err){toast("Хадгалж чадсангүй");nb.disabled=false}return}
+const rowOpen=async e=>{if(e.target.closest("a"))return;const pq=e.target.closest("[data-pq]");if(pq){if(e.type!=="click")return;pq.disabled=true;try{await patchOrder(pq.dataset.pq,o=>({...o,paid:true,status:o.status==="new"?"ok":o.status}));toast("Төлбөр орсон гэж тэмдэглэлээ")}catch(err){toast("Хадгалж чадсангүй");pq.disabled=false}return}
+ const nb=e.target.closest("[data-nx]");if(nb){if(e.type!=="click")return;const [d,id,st]=nb.dataset.nx.split("|");nb.disabled=true;try{await patchOrder(d+"|"+id,o=>({...o,status:st}));toast("Төлөв: "+ST[st])}catch(err){toast("Хадгалж чадсангүй");nb.disabled=false}return}
  const r=e.target.closest("[data-ok]");if(r&&(e.type==="click"||e.key==="Enter"))openOrder(r.dataset.ok)};
 $("otable").addEventListener("click",rowOpen);$("otable").addEventListener("keydown",rowOpen);
 $("ofilter").addEventListener("click",e=>{const b=e.target.closest("[data-of]");if(b){ofil=b.dataset.of;renderAdmin()}});
