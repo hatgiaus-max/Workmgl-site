@@ -580,7 +580,7 @@ video.hphoto{background:#000}
     <h2>Админ хэсэг</h2>
     <p id="lockText">Энэ хэсгийг зөвхөн дэлгүүрийн эзэмшигч болон засварлах эрхтэй хүн нээнэ. Claude-д нэвтэрсэн эсэхээ шалгаарай.</p>
     <form class="fgrid" id="loginForm" hidden style="grid-template-columns:minmax(0,1fr);text-align:left;margin:20px 0">
-      <label for="lemail">И-мэйл<input id="lemail" type="email" required autocomplete="username"></label>
+      <label for="lemail">Нэвтрэх нэр<input id="lemail" type="text" required autocomplete="username" autocapitalize="off" spellcheck="false"></label>
       <label for="lpass">Нууц үг<input id="lpass" type="password" required autocomplete="current-password"></label>
       <button class="btn o" type="submit" style="justify-content:center">Нэвтрэх</button>
       <button class="mini-btn" type="button" id="lreset">Нууц үгээ мартсан</button>
@@ -1557,8 +1557,8 @@ $("ctReset").addEventListener("click",e=>{const b=e.currentTarget;if(!b.classLis
 let AUTH=null,seenOrd=null;const baseTitle=document.title;
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const m=$("lmsg");if(!AUTH){m.textContent="Сантай холбогдоогүй байна. Хуудсаа дахин ачаалаад оролдоно уу.";return}
  m.textContent="Нэвтэрч байна…";
- try{await AUTH.login($("lemail").value.trim(),$("lpass").value);location.reload()}catch(err){m.textContent=err&&err.message==="auth_not_configured"?"Админ нэвтрэлт тохируулагдаагүй байна (Netlify → ADMIN_EMAIL, ADMIN_PASSWORD).":err&&/^http_5|abort|fetch/i.test(String(err.message||err.name))?"Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.":"И-мэйл эсвэл нууц үг буруу байна."}});
-$("lreset").addEventListener("click",async()=>{const m=$("lmsg"),em=$("lemail").value.trim();if(!AUTH||!em){m.textContent="Эхлээд и-мэйлээ бичнэ үү.";return}
+ try{await AUTH.login($("lemail").value.trim(),$("lpass").value);location.reload()}catch(err){m.textContent=err&&err.message==="auth_not_configured"?"Админ нэвтрэлт тохируулагдаагүй байна (Netlify → ADMIN_EMAIL, ADMIN_PASSWORD).":err&&/^http_5|abort|fetch/i.test(String(err.message||err.name))?"Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.":"Нэвтрэх нэр эсвэл нууц үг буруу байна."}});
+$("lreset").addEventListener("click",async()=>{const m=$("lmsg"),em=$("lemail").value.trim();if(!AUTH||!em){m.textContent="Эхлээд нэвтрэх нэрээ бичнэ үү.";return}
  try{await AUTH.reset(em);m.textContent="Нууц үг сэргээх холбоосыг и-мэйлээр илгээлээ."}catch(err){m.textContent="Нууц үгийг Netlify → Project configuration → Environment variables → ADMIN_PASSWORD хэсгээс солино."}});
 $("logoutBtn").addEventListener("click",async()=>{if(AUTH){await AUTH.logout();location.hash="#top";location.reload()}});
 /* ---------- data ---------- */
