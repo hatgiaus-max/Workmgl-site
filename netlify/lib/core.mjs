@@ -141,7 +141,10 @@ export async function priceOrder(store, d, now = Date.now()) {
     if (!(q >= 1 && q <= 99)) return null;
     const p = await store.get(`doc/products/${it.id}`, { type: "json" });
     if (!p || p.active === false) return null;
-    items.push({ ...it, q, p: Math.max(0, Math.round(numv(p.p))), n: String(p.n || it.n || "").slice(0, 90), s: String(it.s ?? "").slice(0, 12) });
+    const cl = Array.isArray(p.cols) && p.cols.some((c) => c && c.n === it.cl) ? String(it.cl).slice(0, 24) : "";
+    const line = { ...it, q, p: Math.max(0, Math.round(numv(p.p))), n: String(p.n || it.n || "").slice(0, 90), s: String(it.s ?? "").slice(0, 12) };
+    if (cl) line.cl = cl; else delete line.cl;
+    items.push(line);
   }
   const sub = items.reduce((a, i) => a + i.p * i.q, 0);
   let disc = 0, coupon = "";
@@ -186,7 +189,7 @@ async function track(store, url) {
     const o = await store.get(b.key, { type: "json" });
     if (!o || Array.isArray(o.list) || Number(o.no) !== no) continue;
     if (String(o.phone || "").replace(/\D/g, "").slice(-8) !== digits.slice(-8)) break;
-    return json(200, { found: true, order: { no: o.no, at: o.at, status: o.status, paid: !!o.paid, pay: o.pay || "", method: o.method || "", total: o.total, items: (o.items || []).map((i) => ({ n: i.n, s: i.s, q: i.q })) } });
+    return json(200, { found: true, order: { no: o.no, at: o.at, status: o.status, paid: !!o.paid, pay: o.pay || "", method: o.method || "", total: o.total, items: (o.items || []).map((i) => ({ n: i.n, s: i.s, cl: i.cl || "", q: i.q })) } });
   }
   return json(200, { found: false });
 }

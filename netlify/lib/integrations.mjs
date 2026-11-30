@@ -59,7 +59,7 @@ export async function telegramSend(env, store, fetch, html) {
 
 export const orderMessage = (o) => {
   const items = (Array.isArray(o.items) ? o.items : [])
-    .map((i) => `• ${esc(i.n)} (${esc(i.s)}) × ${Number(i.q) || 0} = ${mnt((Number(i.p) || 0) * (Number(i.q) || 0))}`)
+    .map((i) => `• ${esc(i.n)} (${esc(i.s)}${i.cl ? " · " + esc(i.cl) : ""}) × ${Number(i.q) || 0} = ${mnt((Number(i.p) || 0) * (Number(i.q) || 0))}`)
     .join("\n");
   return [
     `🛒 <b>Шинэ захиалга ${esc(ordNo(o))}</b>`,

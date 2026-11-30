@@ -50,3 +50,14 @@ test("customers can look up their order by phone + number, nobody else can", asy
   assert.equal((await (await req(ctx, `track?phone=99112233&no=999`)).json()).found, false);
   assert.equal((await req(ctx, `track?phone=12&no=1`)).status, 400);
 });
+
+test("a chosen colour is kept only when the product offers it, and shows in tracking", async () => {
+  const ctx = { store: memStore(), env }; await seed(ctx.store);
+  await ctx.store.setJSON("doc/products/p1", { n: "Хүрэм", p: 100000, active: true, cols: [{ n: "Хар", h: "#000000" }, { n: "Улаан", h: "#ff0000" }] });
+  const items = [{ id: "p1", n: "x", s: "L", q: 1, p: 1, cl: "Хар" }, { id: "p1", n: "x", s: "M", q: 1, p: 1, cl: "<b>Ногоон</b>" }];
+  const { no } = await (await req(ctx, "write", { path: "orders/c1", op: "set", data: order("c1", { items }) })).json();
+  const o = JSON.parse(ctx.store.m.get("doc/orders/c1"));
+  assert.equal(o.items[0].cl, "Хар"); assert.equal(o.items[1].cl, undefined);
+  const t = await (await req(ctx, `track?phone=99112233&no=${no}`)).json();
+  assert.equal(t.order.items[0].cl, "Хар");
+});
