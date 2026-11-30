@@ -73,6 +73,7 @@ nav .btn.w{background:transparent;color:#fff}
 .price s{color:var(--mut);font-size:14px}
 .sizes{display:flex;gap:6px;flex-wrap:wrap}
 .sz{min-width:44px;min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500}
+.sz.soldout{opacity:.45;text-decoration:line-through;cursor:not-allowed}.szline s{opacity:.55}.ssgrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ssgrid label{display:grid;gap:2px;font-size:13px;width:84px}.ssgrid input{width:100%}.ssrow{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;margin-top:4px}.ssrow span{display:inline-flex;align-items:center;gap:2px;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:1px 2px 1px 6px}.ssrow span.z{color:#c0392b;border-color:#c0392b66}.ssrow button{min-width:22px;min-height:22px;padding:0;border:0;background:none;color:inherit;cursor:pointer;font-weight:700}
 .sz[aria-pressed=true]{border-color:var(--or);background:color-mix(in srgb,var(--or) 14%,var(--bg))}
 .add{margin-top:auto;min-height:46px;border:0;border-radius:10px;background:var(--ind);color:#fff;font-weight:700;cursor:pointer}
 :root[data-theme=dark] .add{background:#2f46b8}
@@ -714,10 +715,11 @@ video.hphoto{background:#000}
             <div class="full imgrow"><div class="thumb" id="f-prev" style="width:96px;height:96px"></div><label for="f-img" class="upl">Зураг оруулах · 1000 × 1000 px<span>Дөрвөлжин зураг. Карт дээр дээд, доод талаас 100 px тайрагддаг тул барааг төвийн 1000 × 800 px хэсэгт байрлуул. Дэлгэрэнгүй цонхонд бүтэн харагдана.</span><input id="f-img" type="file" accept="image/*"></label><button type="button" class="mini-btn" id="f-noimg">Зураг арилгах</button></div>
             <div class="full imgrow"><div class="thumb" id="f-tprev" style="width:96px;height:96px;background:repeating-conic-gradient(#e6e9f2 0 25%,#fff 0 50%) 0 0/16px 16px"></div><label for="f-timg" class="upl">Өмсөж үзэх зураг (заавал биш) · 1000 × 1000 px<span>Зөвхөн хувцас нь, ар талгүй PNG. Оруулаагүй бол барааны зургийг цагаан дэвсгэрийг нь арилгаад ашиглана.</span><input id="f-timg" type="file" accept="image/png,image/webp"></label><button type="button" class="mini-btn" id="f-notimg">Арилгах</button></div>
             <label for="f-p">Үнэ, ₮ *<input id="f-p" type="number" min="0" step="500" required inputmode="numeric" placeholder="189000"></label>
-            <label for="f-stock">Хэдэн ширхэг байгаа вэ?<input id="f-stock" type="number" min="0" step="1" inputmode="numeric" placeholder="10"></label>
+            <label for="f-stock">Нийт хэдэн ширхэг байгаа вэ?<input id="f-stock" type="number" min="0" step="1" inputmode="numeric" placeholder="10"><span class="msg" id="f-stockhint" style="margin:0;font-weight:400"></span></label>
             <label for="f-cat">Ангилал *<input id="f-cat" list="catlist" required maxlength="30" placeholder="Хүрэм, Гутал, Өмд…"></label>
             <label for="f-tag">Шошго<select id="f-tag"><option value="">Байхгүй</option><option>Шинэ</option><option>Хямдрал</option><option>Шилдэг</option><option>Хязгаартай</option><option>Улирлын</option></select></label>
             <label class="full" for="f-sz">Хэмжээнүүд<input id="f-sz" placeholder="M, L, LL, 3L" maxlength="80"><span class="presets"><button type="button" class="mini-btn" data-pre="M, L, LL, 3L">Хувцас</button><button type="button" class="mini-btn" data-pre="25, 26, 27, 28, 29">Гутал</button><button type="button" class="mini-btn" data-pre="M, L">Бээлий</button><button type="button" class="mini-btn" data-pre="Нэг хэмжээ">Нэг хэмжээ</button></span></label>
+            <div class="full"><b style="font-size:14px">Хэмжээ тус бүрийн үлдэгдэл</b><span class="msg" style="display:block;margin:2px 0 0">Бөглөвөл нийт тоо автоматаар нийлбэр болно. Хоосон орхивол дээрх нийт тоог ашиглана.</span><div class="ssgrid" id="f-ss"></div></div>
             <label class="full" for="f-d">Товч тайлбар<textarea id="f-d" rows="2" maxlength="300" placeholder="Жишээ: Хөнгөн, салхи нэвтрүүлэхгүй, малгайтай"></textarea></label>
             <label class="check full" for="f-act"><input id="f-act" type="checkbox" checked> Дэлгүүрт харуулах</label>
             <details class="full more"><summary>Нэмэлт тохиргоо (заавал биш)</summary><div class="fgrid" style="padding-bottom:14px">
@@ -840,7 +842,11 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
 const mnt=v=>Math.round(num(v)).toLocaleString("en-US")+"₮";
-const clean=(id,x)=>{x=x||{};return{id,brand:String(x.brand||"").slice(0,30),sku:String(x.sku||"").slice(0,30),n:String(x.n||"Нэргүй бараа").slice(0,90),cat:String(x.cat||"Бусад").slice(0,30),d:String(x.d||"").slice(0,300),p:num(x.p),o:num(x.o)||0,t:x.t===""||x.t==null?null:num(x.t),k:KINDS[x.k]?x.k:"jacket",c:/^#[0-9a-f]{6}$/i.test(x.c)?x.c:"#ff6a13",tag:String(x.tag||"").slice(0,16),sizes:Array.isArray(x.sizes)&&x.sizes.length?x.sizes.map(s=>String(s).slice(0,12)).slice(0,10):["Нэг хэмжээ"],stock:x.stock===""||x.stock==null?null:Math.max(0,Math.floor(num(x.stock))),img:okImg(x.img),tryImg:okImg(x.tryImg),active:x.active!==false,ord:num(x.ord)}};
+const cleanSS=(sizes,ss)=>{if(!ss||typeof ss!=="object"||Array.isArray(ss))return null;const o={};let any=false;for(const s of sizes){const v=ss[s];if(v!==""&&v!=null&&isFinite(v)){o[s]=Math.max(0,Math.floor(num(v)));any=true}}return any?o:null};
+const withSS=(p,x)=>{const ss=cleanSS(p.sizes,x&&x.ss);if(ss){p.ss=ss;p.stock=Object.values(ss).reduce((a,b)=>a+b,0)}return p};
+const szLeft=(p,s)=>p.ss?(p.ss[s]??0):(p.stock==null?Infinity:p.stock);
+const clean=(id,x)=>withSS(clean0(id,x),x);
+const clean0=(id,x)=>{x=x||{};return{id,brand:String(x.brand||"").slice(0,30),sku:String(x.sku||"").slice(0,30),n:String(x.n||"Нэргүй бараа").slice(0,90),cat:String(x.cat||"Бусад").slice(0,30),d:String(x.d||"").slice(0,300),p:num(x.p),o:num(x.o)||0,t:x.t===""||x.t==null?null:num(x.t),k:KINDS[x.k]?x.k:"jacket",c:/^#[0-9a-f]{6}$/i.test(x.c)?x.c:"#ff6a13",tag:String(x.tag||"").slice(0,16),sizes:Array.isArray(x.sizes)&&x.sizes.length?x.sizes.map(s=>String(s).slice(0,12)).slice(0,10):["Нэг хэмжээ"],stock:x.stock===""||x.stock==null?null:Math.max(0,Math.floor(num(x.stock))),ss:null,img:okImg(x.img),tryImg:okImg(x.tryImg),active:x.active!==false,ord:num(x.ord)}};
 let P=[],CFG={...DEF},ORD=[],db=null,user=null,uid=null,isAdmin=false,assets=null,ready=false,cat="Бүгд",q="",ofil="all",cp=null;
 const pick={};let cart=[];
 try{cart=JSON.parse(localStorage.getItem("tw-cart")||"[]");if(!Array.isArray(cart))cart=[]}catch(e){cart=[]}
@@ -933,7 +939,7 @@ const renderGrid=()=>{
   return `<article class="card"><div class="pic" data-open="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.n)} дэлгэрэнгүй">${look(p)}${out?`<span class="tag" style="background:#666">Дууссан</span>`:p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}${p.t!=null?`<span class="temp">${p.t}°C</span>`:""}</div>
   <div class="body">${p.brand?`<small class="brand">${esc(p.brand)}</small>`:""}<h3 data-open="${esc(p.id)}" class="ptitle">${esc(p.n)}</h3><p>${esc(p.d)}</p>
   <div class="price"><b>${mnt(p.p)}</b>${p.o>p.p?`<s>${mnt(p.o)}</s>`:""}</div>
-  <p class="szline">Хэмжээ: ${sz.map(esc).join(", ")}</p>
+  <p class="szline">Хэмжээ: ${sz.map(s=>szLeft(p,s)===0?`<s title="Дууссан">${esc(s)}</s>`:esc(s)).join(", ")}</p>
   ${out?`<button class="add" disabled style="opacity:.5;cursor:not-allowed">Дууссан</button>`:sz.length===1?`<button class="add" data-add="${esc(p.id)}">Сагсанд нэмэх</button>`:`<button class="add" data-open="${esc(p.id)}">Хэмжээ сонгох</button>`}</div></article>`}).join("")
   :`<div class="empty">${shopP().length?`“${esc(q)}” гэсэн бараа олдсонгүй. Өөр үгээр хайгаад үзээрэй.`:"Одоогоор бараа нэмэгдээгүй байна."}</div>`;
 };
@@ -980,7 +986,7 @@ const applyCfg=()=>{
 const renderStore=()=>{renderCats();renderGrid();renderCart();applyCfg()};
 const toast=(t,act,fn)=>{const e=$("toast");e.innerHTML=`<span>${esc(t)}</span>${act?`<button type="button">${esc(act)}</button>`:""}`;if(act)e.querySelector("button").onclick=()=>{e.classList.remove("on");fn()};e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),act?4000:2200)};
 const open=v=>{if(v){closePm();if(!$("st3").hidden||step===3)setStep(1)}$("drawer").classList.toggle("on",v);$("drawer").setAttribute("aria-hidden",!v);document.body.classList.toggle("noscroll",v);renderCart()};
-const addToCart=(id,sz,qn,quiet)=>{const p=find(id);if(!p||p.stock===0)return;const f=cart.find(c=>c.id===id&&c.s===sz);f?f.q+=qn:cart.push({id,s:sz,q:qn});renderCart();
+const addToCart=(id,sz,qn,quiet)=>{const p=find(id);if(!p||p.stock===0)return;const left=szLeft(p,sz);if(left===0){toast(`${sz} хэмжээ дууссан байна`);return}const f=cart.find(c=>c.id===id&&c.s===sz);const have=f?f.q:0;if(have+qn>left){qn=left-have;if(qn<=0){toast(`${sz} хэмжээ ${left} ширхэг л үлдсэн`);return}toast(`${sz} хэмжээ ${left} ширхэг л үлдсэн`)}f?f.q+=qn:cart.push({id,s:sz,q:qn});renderCart();
  const cb=$("openCart");cb.classList.remove("bump");void cb.offsetWidth;cb.classList.add("bump");
  if(!quiet)toast(`${p.n} (${sz}) сагсанд нэмэгдлээ`,"Сагс харах",()=>open(true))};
 $("cats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;renderCats();renderGrid()});
@@ -1006,16 +1012,16 @@ $("go2").addEventListener("click",()=>{if(cart.length)setStep(2)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("to").classList.contains("on")){closeTO();return}open(false);closePm()}});
 /* product modal */
 let pmId=null,pmSz="",pmQ=1;
-const renderPm=()=>{const p=find(pmId);if(!p)return closePm();const out=p.stock===0;
+const renderPm=()=>{const p=find(pmId);if(!p)return closePm();const out=p.stock===0;if(pmSz&&szLeft(p,pmSz)===0)pmSz="";const left=pmSz?szLeft(p,pmSz):Infinity;if(pmQ>left)pmQ=Math.max(1,left);
  $("pmBody").innerHTML=`<div class="pmpic">${look(p)}${p.t!=null?`<span class="temp">${p.t}°C хүртэл дулаан</span>`:""}</div>
  <div class="pminfo">${p.brand?`<small class="brand">${esc(p.brand)}</small>`:""}<h2 id="pmTitle">${esc(p.n)}</h2>
  <div class="price"><b>${mnt(p.p)}</b>${p.o>p.p?`<s>${mnt(p.o)}</s><span class="save">${mnt(p.o-p.p)} хямд</span>`:""}</div>
  ${p.d?`<p>${esc(p.d)}</p>`:""}
  <div class="pmrow"><b>1. Хэмжээгээ сонгоно уу</b>${CT.show.size?`<a href="#size" class="linkbtn" data-close="1">Хэмжээ мэдэхгүй байна уу?</a>`:""}</div>
- <div class="sizes big" role="group" aria-label="Хэмжээ">${p.sizes.map(s=>`<button type="button" class="sz" data-pms="${esc(s)}" aria-pressed="${pmSz===s}">${esc(s)}</button>`).join("")}</div>
+ <div class="sizes big" role="group" aria-label="Хэмжээ">${p.sizes.map(s=>szLeft(p,s)===0?`<button type="button" class="sz soldout" disabled aria-label="${esc(s)} дууссан">${esc(s)}</button>`:`<button type="button" class="sz" data-pms="${esc(s)}" aria-pressed="${pmSz===s}">${esc(s)}</button>`).join("")}</div>
  <div class="pmrow"><b>2. Тоо ширхэг</b></div>
  <div class="qty big"><button type="button" data-pmq="-1" aria-label="Хасах">−</button><span>${pmQ}</span><button type="button" data-pmq="1" aria-label="Нэмэх">+</button></div>
- ${p.stock!=null&&p.stock>0&&p.stock<=3?`<p class="hint">Зөвхөн ${p.stock} ширхэг үлдсэн</p>`:""}
+ ${p.ss?(pmSz&&left<=3?`<p class="hint">${esc(pmSz)} хэмжээ зөвхөн ${left} ширхэг үлдсэн</p>`:""):(p.stock!=null&&p.stock>0&&p.stock<=3?`<p class="hint">Зөвхөн ${p.stock} ширхэг үлдсэн</p>`:"")}
  <div class="pmbtns">${out?`<button class="btn" disabled>Дууссан</button>`:`<button class="btn o" type="button" data-pmbuy="1">Шууд захиалах</button><button class="btn line" type="button" data-pmadd="1">Сагсанд нэмэх</button>`}<button class="btn try" type="button" data-pmtry="1">Өөр дээрээ өмсөж үзэх</button></div>
  <p class="hint" id="pmmsg"></p></div>`};
 const openPm=id=>{const p=find(id);if(!p)return;pmId=id;pmQ=1;pmSz=p.sizes.length===1?p.sizes[0]:"";renderPm();$("pm").classList.add("on");$("pm").setAttribute("aria-hidden","false");document.body.classList.add("noscroll");setTimeout(()=>{const b=$("pmBody").querySelector(".sz");if(b)b.focus()},50)};
@@ -1025,7 +1031,7 @@ $("pmBody").addEventListener("click",e=>{const b=e.target.closest("button,a");if
  if(b.dataset.close){closePm();return}
  if(b.dataset.pmtry){openTO(pmId);return}
  if(b.dataset.pms){pmSz=b.dataset.pms;renderPm();return}
- if(b.dataset.pmq){pmQ=Math.max(1,Math.min(20,pmQ+ +b.dataset.pmq));renderPm();return}
+ if(b.dataset.pmq){const pp=find(pmId),lim=pp&&pmSz?Math.min(20,szLeft(pp,pmSz)):20;pmQ=Math.max(1,Math.min(lim,pmQ+ +b.dataset.pmq));renderPm();return}
  if(b.dataset.pmadd||b.dataset.pmbuy){if(!pmSz){$("pmmsg").textContent="Эхлээд хэмжээгээ сонгоно уу.";$("pmBody").querySelector(".sizes").classList.add("shake");return}
   addToCart(pmId,pmSz,pmQ,!!b.dataset.pmbuy);closePm();if(b.dataset.pmbuy){open(true);setStep(2)}}});
 /* try-on */
@@ -1242,7 +1248,7 @@ const renderProducts=()=>{
   <td><div class="pcell"><div class="thumb">${look(p)}</div><div><b>${esc(p.n)}</b><br><span class="msg">${esc(p.brand)}${p.sku?" · "+esc(p.sku):""}</span></div></div></td>
   <td>${esc(p.cat)}${p.tag?` <span class="badge b-ok">${esc(p.tag)}</span>`:""}</td>
   <td class="r"><b>${mnt(p.p)}</b>${p.o>p.p?`<br><s class="msg">${mnt(p.o)}</s>`:""}</td>
-  <td class="r"><div class="stk"><button class="mini-btn" data-st="${esc(p.id)}|-1" aria-label="Хасах">−</button><b class="${p.stock===0?"red":p.stock!=null&&p.stock<=3?"amb":""}">${p.stock==null?"—":p.stock}</b><button class="mini-btn" data-st="${esc(p.id)}|1" aria-label="Нэмэх">+</button></div></td>
+  <td class="r">${p.ss?`<b class="${p.stock===0?"red":p.stock<=3?"amb":""}">${p.stock}</b> <span class="msg">нийт</span><div class="ssrow">${p.sizes.map(s=>`<span class="${(p.ss[s]??0)===0?"z":""}">${esc(s)}: <b>${p.ss[s]??0}</b><button type="button" data-sst="${esc(p.id)}|${esc(s)}|-1" aria-label="${esc(s)} хасах">−</button><button type="button" data-sst="${esc(p.id)}|${esc(s)}|1" aria-label="${esc(s)} нэмэх">+</button></span>`).join("")}</div>`:`<div class="stk"><button class="mini-btn" data-st="${esc(p.id)}|-1" aria-label="Хасах">−</button><b class="${p.stock===0?"red":p.stock!=null&&p.stock<=3?"amb":""}">${p.stock==null?"—":p.stock}</b><button class="mini-btn" data-st="${esc(p.id)}|1" aria-label="Нэмэх">+</button></div>`}</td>
   <td><button class="tgl" data-tg="${esc(p.id)}" aria-pressed="${p.active}" aria-label="Дэлгүүрт харуулах"><i></i></button></td>
   <td class="r"><div class="acts"><button class="mini-btn" data-ed="${esc(p.id)}">Засах</button><button class="mini-btn d" data-del="${esc(p.id)}">Устгах</button></div></td></tr>`).join("")||`<tr><td colspan="7"><div class="empty">${P.length?"Тохирох бараа олдсонгүй.":`Бараа алга. “+ Бараа нэмэх” товчоор эхлээрэй, эсвэл <button class=\"mini-btn\" data-seed=\"1\">12 жишээ бараа оруулах</button>`}</div></td></tr>`;
  label("ptable");
@@ -1324,8 +1330,16 @@ const openProd=id=>{const p=id?find(id):null;editId=p?p.id:null;editImg=p?p.img:
  const f={n:"f-n",brand:"f-brand",sku:"f-sku",cat:"f-cat",tag:"f-tag",d:"f-d",p:"f-p",k:"f-k",c:"f-c"};
  if(p){Object.entries(f).forEach(([k,i])=>$(i).value=p[k]??"");$("f-o").value=p.o||"";$("f-t").value=p.t??"";$("f-stock").value=p.stock??"";$("f-sz").value=p.sizes.join(", ");$("f-act").checked=p.active}
  else{$("f-brand").value="Workman";$("f-c").value="#ff6a13";$("f-act").checked=true}
+ editSS=p&&p.ss?{...p.ss}:{};renderSS();
  prevImg();prevTry();sheet(p?"Бараа засах":"Шинэ бараа","shProd");setTimeout(()=>$("f-n").focus(),50)};
-$("prodForm").addEventListener("click",e=>{const b=e.target.closest("[data-pre]");if(b)$("f-sz").value=b.dataset.pre});
+let editSS={};
+const szList=()=>{const a=$("f-sz").value.split(",").map(s=>s.trim()).filter(Boolean);return a.length?a.slice(0,10):["Нэг хэмжээ"]};
+const ssSum=()=>{const v=szList().map(s=>editSS[s]).filter(x=>x!==""&&x!=null);return v.length?v.reduce((a,b)=>a+num(b),0):null};
+const syncStock=()=>{const t=ssSum();const f=$("f-stock");if(t==null){f.readOnly=false;$("f-stockhint").textContent=""}else{f.value=t;f.readOnly=true;$("f-stockhint").textContent="Хэмжээнүүдийн нийлбэр"}};
+const renderSS=()=>{$("f-ss").innerHTML=szList().map(s=>`<label>${esc(s)}<input type="number" min="0" step="1" inputmode="numeric" data-ssz="${esc(s)}" value="${editSS[s]??""}" placeholder="—"></label>`).join("");syncStock()};
+$("f-ss").addEventListener("input",e=>{const i=e.target.closest("[data-ssz]");if(!i)return;editSS[i.dataset.ssz]=i.value===""?"":Math.max(0,Math.floor(num(i.value)));syncStock()});
+$("f-sz").addEventListener("input",renderSS);
+$("prodForm").addEventListener("click",e=>{const b=e.target.closest("[data-pre]");if(b){$("f-sz").value=b.dataset.pre;renderSS()}});
 $("f-k").addEventListener("change",prevImg);$("f-c").addEventListener("input",prevImg);
 $("f-noimg").addEventListener("click",()=>{editImg="";prevImg()});
 let editTry="";const prevTry=()=>{$("f-tprev").innerHTML=editTry?`<img src="${esc(imgSrc(editTry))}" alt="" style="object-fit:contain">`:"";$("f-notimg").style.display=editTry?"":"none"};
@@ -1340,6 +1354,7 @@ $("prodForm").addEventListener("submit",async e=>{e.preventDefault();if(!db)retu
  const ex=editId?find(editId):null,id=editId||("p"+Date.now().toString(36));
  const data={n:$("f-n").value.trim(),brand:$("f-brand").value.trim(),sku:$("f-sku").value.trim(),cat:$("f-cat").value.trim(),tag:$("f-tag").value,d:$("f-d").value.trim(),p:num($("f-p").value),o:num($("f-o").value),t:$("f-t").value===""?null:num($("f-t").value),stock:$("f-stock").value===""?null:Math.floor(num($("f-stock").value)),sizes:$("f-sz").value.split(",").map(s=>s.trim()).filter(Boolean),k:$("f-k").value,c:$("f-c").value,img:editImg,tryImg:editTry,active:$("f-act").checked,ord:ex?ex.ord:Date.now()};
  if(!data.sizes.length)data.sizes=["Нэг хэмжээ"];
+ {const ss={};for(const s of data.sizes){const v=editSS[s];if(v!==""&&v!=null)ss[s]=Math.max(0,Math.floor(num(v)))}if(Object.keys(ss).length){data.ss=ss;data.stock=Object.values(ss).reduce((a,b)=>a+b,0)}else data.ss=null}
  $("pmsg").textContent="Хадгалж байна…";
  try{await db.doc("products/"+id).set(data);toast(editId?"Бараа шинэчлэгдлээ":"Бараа нэмэгдлээ");closeSheet()}catch(err){$("pmsg").textContent="Хадгалж чадсангүй. Дахин оролдоно уу."}});
 $("pfilter").addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){pfil=b.dataset.pf;renderAdmin()}});
@@ -1350,6 +1365,7 @@ $("ptable").addEventListener("click",async e=>{const b=e.target.closest("button"
   if(b.dataset.seed){b.disabled=true;for(const [i,x] of SAMPLE.entries()){const {id,...d}=x;await db.doc("products/"+id).set({...d,brand:"Workman",sku:"WM-"+(1000+i*7),t:d.t??null,o:d.o||0,tag:d.tag||"",active:true,ord:i+1})}toast("Жишээ бараа орлоо");return}
   if(b.dataset.ed)openProd(b.dataset.ed);
   if(b.dataset.tg){const p=find(b.dataset.tg);if(p)await db.doc("products/"+p.id).update({active:!p.active})}
+  if(b.dataset.sst){const [id,s,d]=b.dataset.sst.split("|");const p=find(id);if(p&&p.ss){const ss={...p.ss,[s]:Math.max(0,(p.ss[s]??0)+ +d)};await db.doc("products/"+id).update({ss,stock:Object.values(ss).reduce((a,c)=>a+c,0)})}}
   if(b.dataset.st){const [id,d]=b.dataset.st.split("|");const p=find(id);if(p)await db.doc("products/"+id).update({stock:Math.max(0,(p.stock??0)+ +d)})}
   if(b.dataset.del){if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Үнэхээр үү?";setTimeout(()=>{if(b.isConnected){b.classList.remove("arm");b.textContent="Устгах"}},4000);return}
    await db.doc("products/"+b.dataset.del).delete();toast("Бараа устгагдлаа")}
