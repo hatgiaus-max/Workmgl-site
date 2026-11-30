@@ -61,3 +61,10 @@ test("a chosen colour is kept only when the product offers it, and shows in trac
   const t = await (await req(ctx, `track?phone=99112233&no=${no}`)).json();
   assert.equal(t.order.items[0].cl, "Хар");
 });
+
+test("order lines carry the product code", async () => {
+  const ctx = { store: memStore(), env }; await seed(ctx.store);
+  await ctx.store.setJSON("doc/products/p1", { n: "Хүрэм", p: 100000, active: true, sku: "WM-0007" });
+  await req(ctx, "write", { path: "orders/k1", op: "set", data: order("k1", { items: [{ id: "p1", n: "x", s: "L", q: 1, p: 1, sku: "FAKE" }] }) });
+  assert.equal(JSON.parse(ctx.store.m.get("doc/orders/k1")).items[0].sku, "WM-0007");
+});

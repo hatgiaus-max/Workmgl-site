@@ -144,6 +144,7 @@ export async function priceOrder(store, d, now = Date.now()) {
     const cl = Array.isArray(p.cols) && p.cols.some((c) => c && c.n === it.cl) ? String(it.cl).slice(0, 24) : "";
     const line = { ...it, q, p: Math.max(0, Math.round(numv(p.p))), n: String(p.n || it.n || "").slice(0, 90), s: String(it.s ?? "").slice(0, 12) };
     if (cl) line.cl = cl; else delete line.cl;
+    if (p.sku) line.sku = String(p.sku).slice(0, 30); else delete line.sku;
     items.push(line);
   }
   const sub = items.reduce((a, i) => a + i.p * i.q, 0);
