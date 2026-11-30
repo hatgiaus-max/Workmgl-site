@@ -80,6 +80,14 @@ export const orderMessage = (o) => {
 export const paidMessage = (o, amount) =>
   `✅ <b>Төлбөр орлоо ${esc(ordNo(o))}</b>\n👤 ${esc(o.name)} · 📞 ${esc(o.phone)}\n💰 ${mnt(amount)} (QPay)\nЗахиалга автоматаар баталгаажлаа.`;
 
+const STATUS = { new: "Шинэ", ok: "Баталгаажсан", ship: "🚚 Хүргэлтэнд гарсан", done: "✅ Хүргэгдсэн", cancel: "❌ Цуцалсан" };
+export const statusMessage = (o, { paidNow, moved } = {}) =>
+  [
+    paidNow ? `💰 <b>Төлбөр орсон ${esc(ordNo(o))}</b> · ${mnt(o.total)}` : `🔄 <b>${esc(ordNo(o))}</b> → ${esc(STATUS[o.status] || o.status)}`,
+    paidNow && moved ? `Төлөв: ${esc(STATUS[o.status] || o.status)}` : null,
+    `👤 ${esc(o.name)} · 📞 ${esc(o.phone)}`,
+  ].filter(Boolean).join("\n");
+
 /* ---------------- QPay ---------------- */
 export const qpayOn = (env) => !!(env.QPAY_USERNAME && env.QPAY_PASSWORD && env.QPAY_INVOICE_CODE);
 const qbase = (env) => (env.QPAY_BASE_URL || "https://merchant.qpay.mn").replace(/\/+$/, "");

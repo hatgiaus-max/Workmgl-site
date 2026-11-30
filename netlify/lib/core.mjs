@@ -1,7 +1,7 @@
 // WORKMGL backend core: document store + admin auth + file uploads.
 // Storage is injected (Netlify Blobs in production, in-memory map in tests).
 import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
-import { telegramSend, orderMessage, paidMessage, qpayOn, qpayInvoice, qpayPaidAmount, callbackSig } from "./integrations.mjs";
+import { telegramSend, orderMessage, paidMessage, statusMessage, qpayOn, qpayInvoice, qpayPaidAmount, callbackSig } from "./integrations.mjs";
 
 export const CHUNK = 3 * 1024 * 1024; // upload/serve chunk size (stays under proxy body limits)
 const MAX_FILE = 60 * 1024 * 1024;
@@ -131,6 +131,66 @@ async function nextOrderNo(store) {
   throw new Error("order_counter_busy");
 }
 
+/* ---------- order pricing: the server decides prices, discount, shipping and total ---------- */
+const numv = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+export async function priceOrder(store, d, now = Date.now()) {
+  const items = [];
+  for (const it of d.items) {
+    if (!isPlain(it) || !ID_RE.test(String(it.id || ""))) return null;
+    const q = Math.floor(Number(it.q));
+    if (!(q >= 1 && q <= 99)) return null;
+    const p = await store.get(`doc/products/${it.id}`, { type: "json" });
+    if (!p || p.active === false) return null;
+    items.push({ ...it, q, p: Math.max(0, Math.round(numv(p.p))), n: String(p.n || it.n || "").slice(0, 90), s: String(it.s ?? "").slice(0, 12) });
+  }
+  const sub = items.reduce((a, i) => a + i.p * i.q, 0);
+  let disc = 0, coupon = "";
+  const code = String(d.coupon || "");
+  if (/^[A-Z0-9]{3,16}$/.test(code)) {
+    const c = await store.get(`doc/coupons/${code}`, { type: "json" });
+    const live = c && c.active && (!c.until || new Date(c.until + "T23:59:59+08:00").getTime() >= now);
+    if (live && sub >= numv(c.min)) { disc = Math.min(sub, c.type === "amt" ? numv(c.val) : Math.round((sub * numv(c.val)) / 100)); coupon = code; }
+  }
+  const shop = (await store.get("doc/config/shop", { type: "json" })) || {};
+  const pick = d.method === "pick" && shop.pickup !== false;
+  const after = sub - disc;
+  const ship = !sub || pick || after >= numv(shop.free ?? 300000) ? 0 : numv(shop.ship ?? 5000);
+  return { ...d, items, sub, disc, coupon, ship, total: after + ship, method: pick ? "pick" : d.method };
+}
+
+/* ---------- abuse limits for public order creation ---------- */
+const LIMITS = [
+  [(d) => "phone10m/" + String(d.phone).replace(/\D/g, "").slice(-12), 3, 10 * 60e3],
+  [(d) => "phone1d/" + String(d.phone).replace(/\D/g, "").slice(-12), 8, 24 * 3600e3],
+  [() => "all10m", 40, 10 * 60e3],
+];
+async function rateCheck(store, d, now = Date.now()) {
+  const hits = [];
+  for (const [kf, max, win] of LIMITS) {
+    const key = "rl/" + kf(d);
+    const list = ((await store.get(key, { type: "json" })) || []).filter((t) => now - t < win);
+    if (list.length >= max) return false;
+    hits.push([key, list]);
+  }
+  for (const [key, list] of hits) await store.setJSON(key, [...list, now]);
+  return true;
+}
+
+/* ---------- customer order lookup (phone + order number) ---------- */
+async function track(store, url) {
+  const digits = (url.searchParams.get("phone") || "").replace(/\D/g, "");
+  const no = Number(String(url.searchParams.get("no") || "").replace(/\D/g, ""));
+  if (digits.length < 8 || !(no > 0)) return json(400, { error: "bad_query" });
+  const { blobs } = await store.list({ prefix: "doc/orders/" });
+  for (const b of blobs) {
+    const o = await store.get(b.key, { type: "json" });
+    if (!o || Array.isArray(o.list) || Number(o.no) !== no) continue;
+    if (String(o.phone || "").replace(/\D/g, "").slice(-8) !== digits.slice(-8)) break;
+    return json(200, { found: true, order: { no: o.no, at: o.at, status: o.status, paid: !!o.paid, pay: o.pay || "", method: o.method || "", total: o.total, items: (o.items || []).map((i) => ({ n: i.n, s: i.s, q: i.q })) } });
+  }
+  return json(200, { found: false });
+}
+
 /* ---------- handlers ---------- */
 async function readDoc(store, path) {
   const p = parsePath(path);
@@ -170,7 +230,7 @@ async function batchRead(store, admin, reads) {
   return json(200, { results: out });
 }
 
-async function writeDoc(store, admin, body, after) {
+async function writeDoc(store, admin, body, after, notify, opts = {}) {
   const p = parsePath(body && body.path);
   if (!p) return json(400, { error: "bad_path" });
   const op = body.op;
@@ -181,11 +241,14 @@ async function writeDoc(store, admin, body, after) {
     if (!(p.col === "orders" && op === "set" && validOrder(p.id, body.data))) return json(403, { error: "forbidden" });
     const exists = await store.get(p.key, { type: "json" });
     if (exists != null) return json(403, { error: "forbidden" });
-    const order = { ...body.data, no: await nextOrderNo(store), stockTaken: true };
+    const priced = await priceOrder(store, body.data);
+    if (!priced) return json(400, { error: "bad_items" });
+    if (opts.limits !== false && !(await rateCheck(store, priced))) return json(429, { error: "rate_limited" });
+    const order = { ...priced, no: await nextOrderNo(store), stockTaken: true };
     await adjustStock(store, order.items, -1);
     await store.setJSON(p.key, order);
     if (after) after(order);
-    return json(200, { ok: true, no: order.no });
+    return json(200, { ok: true, no: order.no, total: order.total, sub: order.sub, disc: order.disc, ship: order.ship });
   }
 
   const prevOrder = p.col === "orders" ? await store.get(p.key, { type: "json" }) : null;
@@ -218,6 +281,11 @@ async function writeDoc(store, admin, body, after) {
     next = { ...next, stockTaken: now };
   }
   await store.setJSON(p.key, next);
+  if (notify && prevOrder && !Array.isArray(prevOrder.list) && !Array.isArray(next.list)) {
+    const paidNow = !prevOrder.paid && !!next.paid;
+    const moved = prevOrder.status !== next.status;
+    if (paidNow || moved) notify(next, { paidNow, moved });
+  }
   return json(200, { ok: true });
 }
 
@@ -398,7 +466,8 @@ async function route_(req, url, ctx) {
     if (method === "GET" && route === "me") return json(200, { signedIn: admin, admin, email: who ? who.email : "" });
     if (method === "POST" && route === "login") return login(env, await body());
     if (method === "POST" && route === "read") return batchRead(store, admin, (await body()).reads);
-    if (method === "POST" && route === "write") return writeDoc(store, admin, await body(), (o) => ctx.later(telegramSend(env, store, ctx.fetch, orderMessage(o))));
+    if (method === "POST" && route === "write") return writeDoc(store, admin, await body(), (o) => ctx.later(telegramSend(env, store, ctx.fetch, orderMessage(o))), (o, ch) => ctx.later(telegramSend(env, store, ctx.fetch, statusMessage(o, ch))), { limits: env.ORDER_LIMITS !== "off" });
+    if (method === "GET" && route === "track") return track(store, url);
     if (route === "pay/config" || route.startsWith("qpay/")) return payRoute(ctx, req, url, route, body);
 
     if (route.startsWith("upload/")) {

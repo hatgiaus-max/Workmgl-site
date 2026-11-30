@@ -108,7 +108,23 @@
     onSnapshot: (next, error) => listen("col", path, next, error),
   });
 
+  const shrink = async (file) => {
+    try {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 400 * 1024 || typeof createImageBitmap !== "function") return file;
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+      const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(bmp, 0, 0, w, h); if (bmp.close) bmp.close();
+      const type = file.type === "image/jpeg" ? "image/jpeg" : "image/webp";
+      const blob = await new Promise((r) => c.toBlob(r, type, 0.86));
+      if (!blob || blob.type !== type || blob.size >= file.size * 0.9) return file;
+      return new File([blob], String(file.name || "image").replace(/\.\w+$/, "") + (type === "image/jpeg" ? ".jpg" : ".webp"), { type });
+    } catch (e) { return file; }
+  };
+
   const upload = async (file) => {
+    file = await shrink(file);
     const type = file.type || "application/octet-stream";
     const start = await api("upload/start", { method: "POST", body: { type, size: file.size } });
     const n = Math.ceil(file.size / start.chunk);
