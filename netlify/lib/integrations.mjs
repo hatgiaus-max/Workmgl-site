@@ -17,6 +17,7 @@ async function tgChat(env, store, fetch) {
   // Not configured yet: use the chat of whoever last wrote to the bot (the owner sends /start once).
   const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/getUpdates`, { signal: AbortSignal.timeout(T) });
   const j = await r.json();
+  if (!j || !j.ok) console.error("telegram getUpdates failed:", r.status, j && j.description);
   const ups = (j && j.result) || [];
   for (let i = ups.length - 1; i >= 0; i--) {
     const m = ups[i].message || ups[i].channel_post || ups[i].my_chat_member;
@@ -26,6 +27,7 @@ async function tgChat(env, store, fetch) {
       return chat.id;
     }
   }
+  console.error("telegram: no chat found yet (send /start to the bot), updates:", ups.length);
   return null;
 }
 
@@ -40,6 +42,8 @@ export async function telegramSend(env, store, fetch, html) {
       body: JSON.stringify({ chat_id: chat, text: html, parse_mode: "HTML", disable_web_page_preview: true }),
       signal: AbortSignal.timeout(T),
     });
+    if (!r.ok) { let d = ""; try { d = (await r.json()).description; } catch (e) {} console.error("telegram sendMessage failed:", r.status, d); }
+    else console.log("telegram sent");
     return r.ok;
   } catch (e) {
     console.error("telegram", e && e.message);
