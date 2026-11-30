@@ -84,8 +84,9 @@
   };
 
   const write = async (path, op, data) => {
-    await api("write", { method: "POST", body: { path, op, data } });
+    const r = await api("write", { method: "POST", body: { path, op, data } });
     refreshSoon();
+    return r;
   };
 
   const doc = (path) => ({

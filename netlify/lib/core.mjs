@@ -95,6 +95,42 @@ async function adjustStock(store, items, sign) {
 }
 const holdsStock = (o) => !!(o && o.stockTaken && o.status !== "cancel");
 
+/* ---------- order numbers: 1, 2, 3 ... (safe when two orders arrive at once) ---------- */
+// First run only: number the orders that already exist (oldest first) so new ones continue after them.
+async function initOrderNumbers(store) {
+  const { blobs } = await store.list({ prefix: "doc/orders/" });
+  const all = [];
+  for (const b of blobs) {
+    const o = await store.get(b.key, { type: "json" });
+    if (o && !Array.isArray(o.list)) all.push({ key: b.key, o });
+  }
+  all.sort((x, y) => String(x.o.at || "").localeCompare(String(y.o.at || "")));
+  let n = 0;
+  for (const { key, o } of all) {
+    n = Math.max(n + 1, Number(o.no) || 0);
+    if (o.no !== n) await store.setJSON(key, { ...o, no: n });
+  }
+  await store.setJSON("sys/order_counter", { n }, { onlyIfNew: true });
+}
+async function nextOrderNo(store) {
+  if (typeof store.getWithMetadata !== "function") {
+    const c = (await store.get("sys/order_counter", { type: "json" })) || { n: 0 };
+    await store.setJSON("sys/order_counter", { n: c.n + 1 });
+    return c.n + 1;
+  }
+  for (let i = 0; i < 12; i++) {
+    let cur = await store.getWithMetadata("sys/order_counter", { type: "json" });
+    if (!cur) { await initOrderNumbers(store); cur = await store.getWithMetadata("sys/order_counter", { type: "json" }); }
+    const n = cur && cur.data ? (Number(cur.data.n) || 0) + 1 : 1;
+    const res = cur
+      ? await store.setJSON("sys/order_counter", { n }, { onlyIfMatch: cur.etag })
+      : await store.setJSON("sys/order_counter", { n }, { onlyIfNew: true });
+    if (!res || res.modified !== false) return n;
+    await new Promise((r) => setTimeout(r, 20 + Math.random() * 60));
+  }
+  throw new Error("order_counter_busy");
+}
+
 /* ---------- handlers ---------- */
 async function readDoc(store, path) {
   const p = parsePath(path);
@@ -145,11 +181,11 @@ async function writeDoc(store, admin, body, after) {
     if (!(p.col === "orders" && op === "set" && validOrder(p.id, body.data))) return json(403, { error: "forbidden" });
     const exists = await store.get(p.key, { type: "json" });
     if (exists != null) return json(403, { error: "forbidden" });
-    const order = { ...body.data, stockTaken: true };
+    const order = { ...body.data, no: await nextOrderNo(store), stockTaken: true };
     await adjustStock(store, order.items, -1);
     await store.setJSON(p.key, order);
     if (after) after(order);
-    return json(200, { ok: true });
+    return json(200, { ok: true, no: order.no });
   }
 
   const prevOrder = p.col === "orders" ? await store.get(p.key, { type: "json" }) : null;
@@ -168,11 +204,11 @@ async function writeDoc(store, admin, body, after) {
   if (size(next) > MAX_DOC) return json(413, { error: "too_large" });
   // A brand-new order placed from a browser where the owner is signed in: treat it exactly like a customer order.
   if (p.col === "orders" && op === "set" && prevOrder == null && !Array.isArray(next.list) && Array.isArray(next.items) && typeof next.at === "string") {
-    next = { ...next, stockTaken: next.status !== "cancel" };
+    next = { ...next, no: await nextOrderNo(store), stockTaken: next.status !== "cancel" };
     if (next.stockTaken) await adjustStock(store, next.items, -1);
     await store.setJSON(p.key, next);
     if (after) after(next);
-    return json(200, { ok: true });
+    return json(200, { ok: true, no: next.no });
   }
   if (prevOrder && prevOrder.stockTaken !== undefined && !Array.isArray(next.list)) {
     const was = holdsStock(prevOrder);

@@ -5,7 +5,7 @@ import { createHmac } from "node:crypto";
 const T = 8000; // network timeout per call (ms)
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 const mnt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US") + "₮";
-const ordNo = (id) => "#" + String(id || "").slice(-6).toUpperCase();
+const ordNo = (o) => (o && o.no ? "#" + o.no : "#" + String((o && o.id) || "").slice(-6).toUpperCase());
 
 /* ---------------- Telegram ---------------- */
 export const telegramOn = (env) => !!env.TELEGRAM_BOT_TOKEN;
@@ -62,11 +62,11 @@ export const orderMessage = (o) => {
     .map((i) => `• ${esc(i.n)} (${esc(i.s)}) × ${Number(i.q) || 0} = ${mnt((Number(i.p) || 0) * (Number(i.q) || 0))}`)
     .join("\n");
   return [
-    `🛒 <b>Шинэ захиалга ${esc(ordNo(o.id))}</b>`,
+    `🛒 <b>Шинэ захиалга ${esc(ordNo(o))}</b>`,
     `👤 ${esc(o.name)}`,
     `📞 ${esc(o.phone)}`,
     o.method === "pick" ? "🏬 Дэлгүүрээс очиж авна" : `📍 ${esc(o.addr)}`,
-    `💳 ${esc(o.pay || "—")}${o.coupon ? ` · купон ${esc(o.coupon)} (−${mnt(o.disc)})` : ""}`,
+    `💳 ${esc(o.pay || "—")}${o.coupon ? ` · купон ${esc(o.coupon)} (−${mnt(o.disc)})` : ""}${!o.paid && o.pay && o.pay !== "Бэлнээр" && o.pay !== "Картаар" ? `\n⏳ Төлбөр хүлээгдэж байна · гүйлгээний утга: ${esc(ordNo(o))}` : ""}`,
     o.note ? `📝 ${esc(o.note)}` : null,
     "",
     items,
@@ -78,7 +78,7 @@ export const orderMessage = (o) => {
 };
 
 export const paidMessage = (o, amount) =>
-  `✅ <b>Төлбөр орлоо ${esc(ordNo(o.id))}</b>\n👤 ${esc(o.name)} · 📞 ${esc(o.phone)}\n💰 ${mnt(amount)} (QPay)\nЗахиалга автоматаар баталгаажлаа.`;
+  `✅ <b>Төлбөр орлоо ${esc(ordNo(o))}</b>\n👤 ${esc(o.name)} · 📞 ${esc(o.phone)}\n💰 ${mnt(amount)} (QPay)\nЗахиалга автоматаар баталгаажлаа.`;
 
 /* ---------------- QPay ---------------- */
 export const qpayOn = (env) => !!(env.QPAY_USERNAME && env.QPAY_PASSWORD && env.QPAY_INVOICE_CODE);
@@ -121,7 +121,7 @@ export async function qpayInvoice(env, store, fetch, order, apiBase) {
     invoice_code: env.QPAY_INVOICE_CODE,
     sender_invoice_no: order.id,
     invoice_receiver_code: String(order.phone || "terminal").replace(/\D/g, "") || "terminal",
-    invoice_description: `WORKMGL ${ordNo(order.id)}`,
+    invoice_description: `WORKMGL ${ordNo(order)}`,
     amount,
     callback_url: `${apiBase}/api/qpay/callback?id=${encodeURIComponent(order.id)}&s=${callbackSig(env, order.id)}`,
   });

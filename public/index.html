@@ -318,6 +318,7 @@ body.noscroll{overflow:hidden}
 #st3 h3{text-align:center;font-size:24px;margin:8px 0}
 .center{text-align:center}
 .next{padding-left:20px;display:grid;gap:10px;margin:18px 0}
+.paynow{border:2px solid var(--or);border-radius:14px;padding:14px;margin:12px 0;text-align:center}.paynow h4{margin:0 0 8px;font-size:18px}.payqr{width:220px;max-width:70vw;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px;padding:6px}.payrows,.payref{display:grid;gap:6px;text-align:left;margin:10px 0}.payrows div,.payref{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.payrows span,.payref span{color:var(--mut);min-width:96px;font-size:14px}.payref{background:var(--soft);border-radius:10px;padding:8px 10px}.paynow .mini-btn{margin-left:auto}
 .sumbox{background:var(--soft);border-radius:12px;padding:12px 14px;display:grid;gap:6px;font-size:15px;margin-bottom:12px}
 .sumbox div{display:flex;justify-content:space-between;gap:10px}.sumbox .tot{border-top:1px solid var(--line);padding-top:8px;font-size:17px}
 .bigbtns{display:grid;gap:10px;margin:16px 0}
@@ -696,7 +697,13 @@ video.hphoto{background:#000}
             <label for="s-dhours">Хүргэлтийн цаг<input id="s-dhours" maxlength="40"></label>
             <label class="check" for="s-pick" style="align-self:end"><input id="s-pick" type="checkbox"> Дэлгүүрээс очиж авах боломжтой</label>
           </div></div>
-          <div class="card2"><h3>Төлбөрийн хэлбэр</h3><div class="paysel" id="s-pays"></div></div>
+          <div class="card2" style="margin-bottom:18px"><h3>Төлбөрийн хэлбэр</h3><div class="paysel" id="s-pays"></div></div>
+          <div class="card2"><h3>Төлбөр хүлээн авах мэдээлэл</h3><p class="msg" style="margin-top:0">Захиалга өгсний дараа хэрэглэгчид шууд харагдана. Гүйлгээний утгад захиалгын дугаар автоматаар бичигдэнэ.</p><div class="fgrid">
+            <label for="s-bank">Банкны нэр<input id="s-bank" maxlength="40" placeholder="Хаан банк"></label>
+            <label for="s-acc">Дансны дугаар<input id="s-acc" maxlength="40" inputmode="numeric" placeholder="5000 1234 56"></label>
+            <label class="full" for="s-accname">Данс эзэмшигчийн нэр<input id="s-accname" maxlength="60" placeholder="Ворк Монгол ХХК"></label>
+            <div class="full imgrow"><div class="thumb" id="s-qrprev" style="width:96px;height:96px;background:#fff"></div><label for="s-qrf" class="upl">QPay QR зураг оруулах<span>QPay Merchant аппын "Статик QR"-ын дэлгэцийн зураг эсвэл банкны QR. Хэрэглэгч уншуулаад шууд төлнө.</span><input id="s-qrf" type="file" accept="image/*" hidden></label><button type="button" class="mini-btn d" id="s-qrno">QR хасах</button></div>
+          </div></div>
         </form>
         <div class="formbar"><button class="btn o" type="submit" form="setForm">Тохиргоо хадгалах</button><span class="msg" id="smsg"></span></div>
       </div>
@@ -820,7 +827,7 @@ video.hphoto{background:#000}
 
 <script>
 {
-const DEF={name:"WORKMGL",phone:"9911-2233",fb:"WORKMGL",mm:"",addr:"БЗД, 3-р хороо, Их Наяд худалдааны төв 2 давхар",hours:"10:00–20:00",ship:5000,free:300000,announce:"Өвлийн цуглуулга ирлээ · 300,000₮-с дээш захиалгад хүргэлт үнэгүй",dhours:"09:00–18:00",pickup:true,pays:["QPay","Storepay","Дансаар","Бэлнээр"]};
+const DEF={name:"WORKMGL",phone:"9911-2233",fb:"WORKMGL",mm:"",addr:"БЗД, 3-р хороо, Их Наяд худалдааны төв 2 давхар",hours:"10:00–20:00",ship:5000,free:300000,announce:"Өвлийн цуглуулга ирлээ · 300,000₮-с дээш захиалгад хүргэлт үнэгүй",dhours:"09:00–18:00",pickup:true,pays:["QPay","Storepay","Дансаар","Бэлнээр"],bank:"",acc:"",accName:"",qr:""};
 const SAMPLE=[
  {id:"s1",cat:"Хүрэм",n:"Дулаалгатай өвлийн пуховик хүрэм",d:"Хөнгөн, салхи нэвтрүүлэхгүй, малгайтай",p:189000,o:229000,t:-30,k:"jacket",c:"#ff6a13",tag:"Шилдэг",sizes:["M","L","LL","3L"],stock:12},
  {id:"s2",cat:"Хүрэм",n:"Халаагууртай хүрэм (USB)",d:"3 түвшний халаалттай, powerbank-аар ажиллана",p:259000,t:-35,k:"jacket",c:"#1f2f7a",tag:"Шинэ",sizes:["M","L","LL","3L"],stock:6},
@@ -1133,14 +1140,15 @@ $("order").addEventListener("submit",async e=>{e.preventDefault();
  if($("remember").checked){try{localStorage.setItem("tw-me",JSON.stringify({n:o.name,p:o.phone,a:ad}))}catch(err){}}else{try{localStorage.removeItem("tw-me")}catch(err){}}
  lastText=`Шинэ захиалга (${CFG.name})\nНэр: ${o.name}\nУтас: ${o.phone}\n${o.method==="pick"?"Дэлгүүрээс очиж авна":"Хаяг: "+o.addr}\nТөлбөр: ${o.pay}${o.disc?"\nКупон: "+o.coupon+" (−"+mnt(o.disc)+")":""}${o.note?"\nТайлбар: "+o.note:""}\n${items.map(i=>`• ${i.n} (${i.s}) × ${i.q} = ${mnt(i.p*i.q)}`).join("\n")}\nНийт: ${mnt(o.total)}`;
  let saved=false;
- if(FB&&db){try{await db.doc("orders/"+o.id).set(o);saved=true}catch(err){saved=false}}
+ if(FB&&db){try{const r=await db.doc("orders/"+o.id).set(o);if(r&&r.no)o.no=r.no;saved=true}catch(err){saved=false}}
  else if(db&&uid){try{const ref=db.doc("orders/"+uid);const g=await ref.get();const d=g.exists?g.data():null;const list=d&&Array.isArray(d.list)?d.list.slice():[];list.push(o);await ref.set({list:list.slice(-40)});saved=true}catch(err){saved=false}}
  btn.disabled=false;btn.textContent="Захиалга илгээх";
- const no="#"+o.id.slice(-6).toUpperCase(),tel=String(CFG.phone).replace(/[^\d+]/g,"");
+ const no=o.no?"#"+o.no:"#"+o.id.slice(-6).toUpperCase();payRef=`${no} ${o.phone}`;const tel=String(CFG.phone).replace(/[^\d+]/g,"");
  const mm=(CFG.mm||"").replace(/[^\w.\-]/g,"");
  $("st3").innerHTML=saved?`<div class="okmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2l-4.2-4.2L3.4 13.4 9 19 21 7l-1.4-1.4z"/></svg></div>
  <h3>Баярлалаа, ${esc(o.name)}!</h3><p class="center">Таны захиалга <b>${no}</b> хүлээн авлаа.</p>
- <ol class="next"><li><b>Бид залгана.</b> Ажлын цагаар 30 минутын дотор <b>${esc(o.phone)}</b> дугаарт залгаж баталгаажуулна.</li><li><b>Төлбөр:</b> ${esc(o.pay)}${o.pay==="Бэлнээр"?", бараагаа хүлээн авахдаа төлнө":", баталгаажуулах үед төлбөрийн мэдээллийг хэлнэ"}.</li><li><b>${o.method==="pick"?"Очиж авах":"Хүргэлт"}:</b> ${o.method==="pick"?esc(CFG.addr):"Улаанбаатарт 24 цагийн дотор"}.</li></ol>
+ ${payNow(o,no)}
+ <ol class="next"><li><b>Бид залгана.</b> Ажлын цагаар 30 минутын дотор <b>${esc(o.phone)}</b> дугаарт залгаж баталгаажуулна.</li><li><b>Төлбөр:</b> ${esc(o.pay)}${o.pay==="Бэлнээр"?", бараагаа хүлээн авахдаа төлнө":hasPayInfo()&&!cashLike(o.pay)?", дээрх мэдээллээр одоо төлж болно. Төлбөр орсныг бид шалгаад баталгаажуулна":", баталгаажуулах үед төлбөрийн мэдээллийг хэлнэ"}.</li><li><b>${o.method==="pick"?"Очиж авах":"Хүргэлт"}:</b> ${o.method==="pick"?esc(CFG.addr):"Улаанбаатарт 24 цагийн дотор"}.</li></ol>
  <div class="sumbox">${items.map(i=>`<div><span>${esc(i.n)} (${esc(i.s)}) × ${i.q}</span><b>${mnt(i.p*i.q)}</b></div>`).join("")}<div class="tot"><span>Нийт</span><b>${mnt(o.total)}</b></div></div>
  <p class="center hint">Асуух зүйл байвал: <b>${esc(CFG.phone)}</b></p>
  <button class="btn o wide" type="button" data-fin="1">Дэлгүүр рүү буцах</button>`
@@ -1151,7 +1159,11 @@ $("order").addEventListener("submit",async e=>{e.preventDefault();
  if(saved&&o.pay==="QPay"&&window.wmQpay)window.wmQpay(o.id,$("st3"));
  if(saved){cart=[];cp=null;$("cpin").value="";$("cpmsg").textContent="";$("nt").value="";renderCart()}
 });
+let payRef="";const cashLike=p=>p==="Бэлнээр"||p==="Картаар";const hasPayInfo=()=>!!(CFG.qr||CFG.acc);
+const payNow=(o,no)=>{if(cashLike(o.pay)||!hasPayInfo())return"";const qr=okImg(CFG.qr);
+ return `<div class="paynow" id="manpay"><h4>Одоо төлөх: ${mnt(o.total)}</h4>${qr?`<img src="${esc(imgSrc(qr))}" alt="Төлбөрийн QR код" class="payqr"><p class="msg">Банкны аппаараа QR-ыг уншуулна уу.</p>`:""}${CFG.acc?`<div class="payrows">${CFG.bank?`<div><span>Банк</span><b>${esc(CFG.bank)}</b></div>`:""}<div><span>Данс</span><b>${esc(CFG.acc)}</b><button type="button" class="mini-btn" data-cp="${esc(CFG.acc)}">Хуулах</button></div>${CFG.accName?`<div><span>Хүлээн авагч</span><b>${esc(CFG.accName)}</b></div>`:""}<div><span>Дүн</span><b>${mnt(o.total)}</b></div></div>`:""}<div class="payref"><span>Гүйлгээний утга</span><b>${esc(no+" "+o.phone)}</b><button type="button" class="mini-btn" data-cp="${esc(no+" "+o.phone)}">Хуулах</button></div><p class="msg">Гүйлгээний утгад заавал <b>${esc(no)}</b> гэж бичнэ үү. Ингэснээр таны төлбөрийг хурдан олно.</p></div>`};
 $("st3").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.cp){try{await navigator.clipboard.writeText(b.dataset.cp);toast("Хуулагдлаа")}catch(err){toast("Хуулж чадсангүй")}return}
  if(b.dataset.fin){open(false);setStep(1)}
  if(b.dataset.copy){try{await navigator.clipboard.writeText(lastText);toast("Хуулагдлаа. Одоо Messenger-т буулгана уу.")}catch(err){toast("Хуулж чадсангүй, доорх текстийг гараар хуулна уу")}}});
 document.querySelectorAll("input[name=mth]").forEach(r=>r.addEventListener("change",()=>{applyCfg();renderCart()}));
@@ -1171,7 +1183,7 @@ const PAYS=["QPay","Storepay","Pocket","Toki","SocialPay","Дансаар","Бэ
 const PG={dash:["Хянах самбар","+ Утсаар ирсэн захиалга","Юу хийх хэрэгтэйг энд харуулна. Карт дээр дарахад тухайн ажил руу шууд орно."],orders:["Захиалга","+ Утсаар ирсэн захиалга","Захиалга дээр дарж дэлгэрэнгүйг харна. “Дараагийн алхам” товчоор захиалгыг урагшлуулна."],products:["Бараа","+ Бараа нэмэх","Барааг нэмэх, засах, үлдэгдлийг +/− товчоор өөрчлөх. Унтраалгаар дэлгүүрээс нууна."],customers:["Харилцагч","","Захиалга өгсөн хүмүүс энд автоматаар бүртгэгдэнэ. Нэр дээр дарж тэр хүний захиалгыг харна."],coupons:["Купон, хямдрал","","Купон код үүсгээд Facebook-т зарлаарай. Худалдан авагч захиалах үедээ кодоо бичнэ."],report:["Тайлан","Excel татах","Хугацаагаа сонгоод тайланг харна. “Excel татах” дарж компьютер эсвэл утсандаа хадгална."],content:["Сайтын агуулга","","Сайт дээрх бүх бичиг, зураг, өнгийг энд өөрчилнө. Дууссаны дараа “Нийтлэх” дарна."],settings:["Тохиргоо","","Дэлгүүрийн утас, хаяг, хүргэлтийн үнэ, төлбөрийн хэлбэр."]};
 const NEXT={new:["ok","Баталгаажуулах","Залгаж ярьсны дараа дарна"],ok:["ship","Хүргэлтэнд гаргах","Бараа савлаад хүргэлтэнд өгөхөд дарна"],ship:["done","Хүргэгдсэн","Хэрэглэгч бараагаа авсны дараа дарна"]};
 let apage="dash",gq="",odays=0,pfil="all",pcatF="",sel=new Set(),CPN=[];
-const ordNo=o=>"#"+String(o.id||"").slice(-6).toUpperCase();
+const ordNo=o=>o.no?"#"+o.no:"#"+String(o.id||"").slice(-6).toUpperCase();
 const revOf=o=>o.status==="cancel"?0:num(o.total);
 const dayKey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 const view=()=>{const a=location.hash==="#admin";document.body.classList.toggle("admin",a);if(a){$("lock").hidden=isAdmin;$("loginForm").hidden=!FB;$("lockText").hidden=FB;$("logoutBtn").hidden=!FB;$("admbody").hidden=!isAdmin;if(isAdmin)goPage(apage);window.scrollTo(0,0)}};
@@ -1269,7 +1281,8 @@ const renderCoupons=()=>{
 };
 const renderSettings=()=>{
  if($("setForm").dataset.dirty)return;
- const v={name:"s-name",phone:"s-phone",fb:"s-fb",mm:"s-mm",addr:"s-addr",hours:"s-hours",announce:"s-ann",ship:"s-ship",free:"s-free",dhours:"s-dhours"};
+ const v={name:"s-name",phone:"s-phone",fb:"s-fb",mm:"s-mm",addr:"s-addr",hours:"s-hours",announce:"s-ann",ship:"s-ship",free:"s-free",dhours:"s-dhours",bank:"s-bank",acc:"s-acc",accName:"s-accname"};
+ editQr=CFG.qr||"";prevQr();
  Object.entries(v).forEach(([k,id])=>$(id).value=CFG[k]??"");$("s-pick").checked=!!CFG.pickup;
  $("s-pays").innerHTML=PAYS.map((p,i)=>`<label class="check" for="py${i}"><input type="checkbox" id="py${i}" value="${p}" ${CFG.pays.includes(p)?"checked":""}> ${p}</label>`).join("");
 };
@@ -1397,9 +1410,12 @@ $("cptable").addEventListener("click",async e=>{const b=e.target.closest("button
  }catch(err){toast("Өөрчилж чадсангүй")}});
 
 /* settings */
+let editQr="";const prevQr=()=>{$("s-qrprev").innerHTML=editQr?`<img src="${esc(imgSrc(editQr))}" alt="QR" style="object-fit:contain">`:`<span class="msg" style="margin:auto;font-size:12px">QR алга</span>`;$("s-qrno").hidden=!editQr};
+$("s-qrno").addEventListener("click",()=>{editQr="";prevQr();$("setForm").dataset.dirty="1"});
+$("s-qrf").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;if(!assets){$("smsg").textContent="Зураг оруулах эрх алга.";return}$("smsg").textContent="QR хуулж байна…";try{const r=await assets.upload(f);editQr=r.id;prevQr();$("setForm").dataset.dirty="1";$("smsg").textContent="QR орлоо. Хадгалах товчийг дарна уу."}catch(err){$("smsg").textContent="QR хуулж чадсангүй."}});
 $("setForm").addEventListener("input",()=>{$("setForm").dataset.dirty="1"});
 $("setForm").addEventListener("submit",async e=>{e.preventDefault();if(!db)return;
- const data={name:$("s-name").value.trim()||DEF.name,phone:$("s-phone").value.trim(),fb:$("s-fb").value.trim(),mm:$("s-mm").value.trim(),addr:$("s-addr").value.trim(),hours:$("s-hours").value.trim(),announce:$("s-ann").value.trim(),ship:num($("s-ship").value),free:num($("s-free").value),dhours:$("s-dhours").value.trim(),pickup:$("s-pick").checked,pays:[...document.querySelectorAll("#s-pays input:checked")].map(i=>i.value)};
+ const data={name:$("s-name").value.trim()||DEF.name,phone:$("s-phone").value.trim(),fb:$("s-fb").value.trim(),mm:$("s-mm").value.trim(),addr:$("s-addr").value.trim(),hours:$("s-hours").value.trim(),announce:$("s-ann").value.trim(),ship:num($("s-ship").value),free:num($("s-free").value),dhours:$("s-dhours").value.trim(),pickup:$("s-pick").checked,pays:[...document.querySelectorAll("#s-pays input:checked")].map(i=>i.value),bank:$("s-bank").value.trim(),acc:$("s-acc").value.trim(),accName:$("s-accname").value.trim(),qr:editQr};
  if(!data.pays.length){$("smsg").textContent="Дор хаяж нэг төлбөрийн хэлбэр сонгоно уу.";return}
  $("smsg").textContent="Хадгалж байна…";
  try{await db.doc("config/shop").set(data);delete $("setForm").dataset.dirty;$("smsg").textContent="Хадгалагдлаа.";toast("Тохиргоо хадгалагдлаа")}catch(err){$("smsg").textContent="Хадгалж чадсангүй."}});

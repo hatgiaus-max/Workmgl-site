@@ -41,6 +41,7 @@
       box.append(el("p", { textContent: "Утсаар бол банкаа сонгоно уу:" }), g);
     }
     box.append(stat);
+    const manual = root.querySelector("#manpay"); if (manual) manual.remove();
     const next = root.querySelector(".next");
     if (next) next.before(box); else root.prepend(box);
 
