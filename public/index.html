@@ -951,8 +951,9 @@ const applyContent=()=>{
  $("perks").innerHTML=CT.perks.map(p=>`<div><b>${esc(p.t)}</b><span>${esc(p.s)}</span></div>`).join("");
  $("perks").style.setProperty("--pc",Math.max(1,Math.min(4,CT.perks.length)));
  $("perks").hidden=!CT.perks.length;
- $("sizeHead").innerHTML=`<tr>${CT.sizeHead.map(x=>`<th>${esc(x)}</th>`).join("")}</tr>`;
- $("sizeBody").innerHTML=CT.sizeRows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("");
+ const vis=[0,1,2,3,4].filter(i=>String(CT.sizeHead[i]||"").trim()||CT.sizeRows.some(r=>String(r[i]||"").trim()));
+ $("sizeHead").innerHTML=`<tr>${vis.map(i=>`<th>${esc(CT.sizeHead[i]||"")}</th>`).join("")}</tr>`;
+ $("sizeBody").innerHTML=CT.sizeRows.filter(r=>r.some(x=>String(x||"").trim())).map(r=>`<tr>${vis.map(i=>`<td>${esc(r[i]||"")}</td>`).join("")}</tr>`).join("");
  $("stepsList").innerHTML=CT.steps.map((s,i)=>`<div class="step"><b>${i+1}</b><h3>${esc(s.t)}</h3><p>${esc(s.s)}</p></div>`).join("");
  $("faqList").innerHTML=CT.faq.map((f,i)=>`<details ${i?"":"open"}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
  for(const s of ["size","delivery","faq","contact"]){$(s).hidden=!CT.show[s];document.querySelectorAll(`[data-sec=${s}]`).forEach(a=>a.hidden=!CT.show[s])}
@@ -1066,7 +1067,7 @@ const renderPm=()=>{const p=find(pmId);if(!p)return closePm();const out=p.stock=
  ${cols.length?`<div class="pmrow"><b>1. Өнгө: ${pmCol?esc(pmCol):"сонгоно уу"}</b></div><div class="cols" role="group" aria-label="Өнгө">${cols.map(c=>`<button type="button" class="clr" data-pmc="${esc(c.n)}" aria-pressed="${pmCol===c.n}"><i style="background:${esc(c.h)}"></i>${esc(c.n)}</button>`).join("")}</div>`:""}
  <div class="pmrow"><b>${cols.length?2:1}. Хэмжээгээ сонгоно уу</b>${CT.show.size?`<a href="#size" class="linkbtn" data-close="1">Хэмжээ мэдэхгүй байна уу?</a>`:""}</div>
  <div class="sizes big" role="group" aria-label="Хэмжээ">${p.sizes.map(s=>szLeft(p,s)===0?`<button type="button" class="sz soldout" disabled aria-label="${esc(s)} дууссан">${esc(s)}</button>`:`<button type="button" class="sz" data-pms="${esc(s)}" aria-pressed="${pmSz===s}">${esc(s)}</button>`).join("")}</div>
- ${CT.show.size&&p.sizes.length>1&&CT.sizeRows.length?`<details class="szhelp"><summary>Аль хэмжээ тохирохыг олох</summary><div class="szf"><label>Өндөр, см<input id="szH" type="number" inputmode="numeric" min="120" max="220" placeholder="175"></label><label>Цээжний тойрог, см<input id="szC" type="number" inputmode="numeric" min="60" max="160" placeholder="заавал биш"></label><button type="button" class="btn line" data-szcalc="1">Олох</button></div><p class="hint" id="szOut"></p></details>`:""}
+ ${CT.show.size&&p.sizes.length>1&&CT.sizeRows.length?`<details class="szhelp"><summary>Аль хэмжээ тохирохыг олох</summary><div class="szf"><label>Өндөр, см<input id="szH" type="number" inputmode="numeric" min="120" max="220" placeholder="175"></label>${szCols().w>=0?`<label>Жин, кг<input id="szC" type="number" inputmode="numeric" min="30" max="200" placeholder="70"></label>`:`<label>Цээжний тойрог, см<input id="szC" type="number" inputmode="numeric" min="60" max="160" placeholder="заавал биш"></label>`}<button type="button" class="btn line" data-szcalc="1">Олох</button></div><p class="hint" id="szOut"></p></details>`:""}
  <div class="pmrow"><b>${cols.length?3:2}. Тоо ширхэг</b></div>
  <div class="qty big"><button type="button" data-pmq="-1" aria-label="Хасах">−</button><span>${pmQ}</span><button type="button" data-pmq="1" aria-label="Нэмэх">+</button></div>
  ${p.ss?(pmSz&&left<=3?`<p class="hint">${esc(pmSz)} хэмжээ зөвхөн ${left} ширхэг үлдсэн</p>`:""):(p.stock!=null&&p.stock>0&&p.stock<=3?`<p class="hint">Зөвхөн ${p.stock} ширхэг үлдсэн</p>`:"")}
@@ -1076,14 +1077,18 @@ const openPm=id=>{const p=find(id);if(!p)return;pmId=id;pmQ=1;pmSz=p.sizes.lengt
 const closePm=()=>{if(!$("pm").classList.contains("on"))return;$("pm").classList.remove("on");$("pm").setAttribute("aria-hidden","true");if(!$("drawer").classList.contains("on"))document.body.classList.remove("noscroll")};
 $("pmClose").addEventListener("click",closePm);$("pmShade").addEventListener("click",closePm);
 const rng=s=>{const m=String(s||"").match(/(\d+)\D+(\d+)/);return m?[+m[1],+m[2]]:null};
-const findSize=(p,hgt,chest)=>{let best=null;for(const r of CT.sizeRows){const nm=String(r[0]||"").split(/[\s(]/)[0];if(!p.sizes.includes(nm))continue;const hr=rng(r[2]),cr=rng(r[3]);
- const sc=(chest&&cr?(chest<cr[0]?cr[0]-chest:chest>cr[1]?chest-cr[1]:0)*2:0)+(hgt&&hr?(hgt<hr[0]?hr[0]-hgt:hgt>hr[1]?hgt-hr[1]:0):0);if(!best||sc<best.sc)best={nm,sc}}return best&&best.nm};
+const szCols=()=>{const H=CT.sizeHead.map(x=>String(x||"").toLowerCase()),f=re=>H.findIndex(x=>re.test(x));let s=f(/хэмжээ|япон|size/);if(s<0)s=[0,1,2,3,4].find(i=>CT.sizeRows.some(r=>/[a-z]/i.test(r[i]||"")))??0;return{s,h:f(/өндөр/),c:f(/цээж/),w:f(/жин/)}};
+const SZN={XXL:"2XL",XXXL:"3XL",XXXXL:"4XL",XXXXXL:"5XL","2L":"LL","3L":"3XL"};
+const findSize=(p,hgt,sec)=>{const C=szCols(),useW=C.w>=0;let best=null;for(const r of CT.sizeRows){const toks=String(r[C.s]||"").toUpperCase().split(/[\s–—\-\/,()]+/).filter(Boolean);
+ const have=toks.map(t=>p.sizes.find(s=>s.toUpperCase()===t)||p.sizes.find(s=>s.toUpperCase()===SZN[t])).filter(Boolean);if(!have.length)continue;const nm=have[have.length-1];
+ const hr=C.h>=0?rng(r[C.h]):null,sr=rng(r[useW?C.w:C.c]),d=(v,g)=>v&&g?(v<g[0]?g[0]-v:v>g[1]?v-g[1]:0):0;
+ const sc=d(sec,sr)*2+d(hgt,hr);if(!best||sc<best.sc)best={nm,sc}}return best&&best.nm};
 $("pmBody").addEventListener("scroll",e=>{const g=e.target;if(g.id!=="gal")return;const i=Math.round(g.scrollLeft/g.clientWidth)+1;const c=$("gcount");if(c)c.textContent=`${i} / ${g.children.length}`},true);
 $("pmBody").addEventListener("click",e=>{const pi=e.target.closest(".pmpic img");if(pi&&window.openLB){const imgs=[...$("pmBody").querySelectorAll(".pmpic img")];openLB(imgs.map(x=>x.currentSrc||x.src),Math.max(0,imgs.indexOf(pi)));return}});
 $("pmBody").addEventListener("click",e=>{const b=e.target.closest("button,a");if(!b)return;
  if(b.dataset.pmc){pmCol=b.dataset.pmc;$("pmmsg").textContent="";renderPm();return}
- if(b.dataset.szcalc){const p=find(pmId),hg=num($("szH").value),ch=num($("szC").value);if(!p)return;if(!(hg>=120)&&!(ch>=60)){$("szOut").textContent="Өндөр эсвэл цээжний тойргоо бичнэ үү.";return}
-  const s=findSize(p,hg>=120?hg:0,ch>=60?ch:0);if(!s){$("szOut").textContent="Хүснэгтээс олдсонгүй. Бидэнтэй холбогдоорой.";return}
+ if(b.dataset.szcalc){const p=find(pmId),hg=num($("szH").value),ch=num($("szC").value);if(!p)return;if(!(hg>=120)&&!(ch>=30)){$("szOut").textContent=szCols().w>=0?"Өндөр эсвэл жингээ бичнэ үү.":"Өндөр эсвэл цээжний тойргоо бичнэ үү.";return}
+  const s=findSize(p,hg>=120?hg:0,ch>=30?ch:0);if(!s){$("szOut").textContent="Хүснэгтээс олдсонгүй. Бидэнтэй холбогдоорой.";return}
   const ok=szLeft(p,s)!==0;if(ok)pmSz=s;const hv=$("szH").value,cv=$("szC").value;renderPm();const d=$("pmBody").querySelector(".szhelp");if(d){d.open=true;$("szH").value=hv;$("szC").value=cv}
   $("szOut").innerHTML=`Танд <b>${esc(s)}</b> хэмжээ тохирох магадлалтай${ok?" (сонгосон)":", гэхдээ дууссан байна"}. Дотор нь зузаан хувцас өмсөх бол нэг том авна уу.`;return}
  if(b.dataset.close){closePm();return}
