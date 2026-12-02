@@ -753,7 +753,7 @@ video.hphoto{background:#000}
             <label for="f-stock">Нийт хэдэн ширхэг байгаа вэ?<input id="f-stock" type="number" min="0" step="1" inputmode="numeric" placeholder="10"><span class="msg" id="f-stockhint" style="margin:0;font-weight:400"></span></label>
             <label for="f-cat">Ангилал *<input id="f-cat" list="catlist" required maxlength="30" placeholder="Хүрэм, Гутал, Өмд…"></label>
             <label for="f-tag">Шошго<select id="f-tag"><option value="">Байхгүй</option><option>Шинэ</option><option>Хямдрал</option><option>Шилдэг</option><option>Хязгаартай</option><option>Улирлын</option></select></label>
-            <label class="full" for="f-sz">Хэмжээнүүд<input id="f-sz" placeholder="M, L, LL, 3L" maxlength="80"><span class="presets"><button type="button" class="mini-btn" data-pre="M, L, LL, 3L">Хувцас</button><button type="button" class="mini-btn" data-pre="25, 26, 27, 28, 29">Гутал</button><button type="button" class="mini-btn" data-pre="M, L">Бээлий</button><button type="button" class="mini-btn" data-pre="Нэг хэмжээ">Нэг хэмжээ</button></span></label>
+            <label class="full" for="f-sz">Хэмжээнүүд<input id="f-sz" placeholder="S, M, L, LL, XL, 2XL, 3XL, 4XL, 5XL" maxlength="80"><span class="presets"><button type="button" class="mini-btn" data-pre="S, M, L, LL, XL, 2XL, 3XL, 4XL, 5XL">Хувцас</button><button type="button" class="mini-btn" data-pre="25, 26, 27, 28, 29">Гутал</button><button type="button" class="mini-btn" data-pre="M, L">Бээлий</button><button type="button" class="mini-btn" data-pre="Нэг хэмжээ">Нэг хэмжээ</button></span></label>
             <div class="full"><b style="font-size:14px">Хэмжээ тус бүрийн үлдэгдэл</b><span class="msg" style="display:block;margin:2px 0 0">Бөглөвөл нийт тоо автоматаар нийлбэр болно. Хоосон орхивол дээрх нийт тоог ашиглана.</span><div class="ssgrid" id="f-ss"></div></div>
             <label class="full" for="f-d">Товч тайлбар<textarea id="f-d" rows="2" maxlength="300" placeholder="Жишээ: Хөнгөн, салхи нэвтрүүлэхгүй, малгайтай"></textarea></label>
             <label class="check full" for="f-act"><input id="f-act" type="checkbox" checked> Дэлгүүрт харуулах</label>
@@ -1408,7 +1408,7 @@ const nextSku=()=>{let m=0;P.forEach(p=>{const x=String(p.sku||"").match(/^WM-(\
 const openProd=(id,dup)=>{const p=id?find(id):null;editId=p&&!dup?p.id:null;editImgs=p&&Array.isArray(p.imgs)?p.imgs.slice():[];prevX();editImg=p?p.img:"";editTry=p?p.tryImg:"";$("prodForm").reset();$("pmsg").textContent="";
  const f={n:"f-n",brand:"f-brand",sku:"f-sku",cat:"f-cat",tag:"f-tag",d:"f-d",p:"f-p",k:"f-k",c:"f-c"};
  if(p){Object.entries(f).forEach(([k,i])=>$(i).value=p[k]??"");$("f-o").value=p.o||"";$("f-t").value=p.t??"";$("f-stock").value=p.stock??"";$("f-sz").value=p.sizes.join(", ");$("f-act").checked=p.active}
- else{$("f-brand").value="Workman";$("f-c").value="#ff6a13";$("f-act").checked=true}
+ else{$("f-brand").value="Workman";$("f-c").value="#ff6a13";$("f-act").checked=true;$("f-sz").value="S, M, L, LL, XL, 2XL, 3XL, 4XL, 5XL"}
  editSS=p&&p.ss?{...p.ss}:{};renderSS();editCols=p&&Array.isArray(p.cols)?p.cols.map(c=>({...c})):[];renderCols();
  if(dup&&p){$("f-n").value=(p.n+" (хуулбар)").slice(0,90);$("f-sku").value=""}
  prevImg();prevTry();sheet(p?(dup?"Бараа хуулж нэмэх":"Бараа засах"):"Шинэ бараа","shProd");setTimeout(()=>$("f-n").focus(),50)};
