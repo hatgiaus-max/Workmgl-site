@@ -761,7 +761,7 @@ video.hphoto{background:#000}
             <label class="check full" for="f-act"><input id="f-act" type="checkbox" checked> Дэлгүүрт харуулах</label>
             <details class="full more"><summary>Нэмэлт тохиргоо (заавал биш)</summary><div class="fgrid" style="padding-bottom:14px">
               <label for="f-o">Хямдралын өмнөх үнэ, ₮<input id="f-o" type="number" min="0" step="500" inputmode="numeric"></label>
-              <label for="f-t">Хэдэн хэм хүртэл дулаан<input id="f-t" type="number" min="-60" max="20" placeholder="-30"></label>
+              <input id="f-t" type="hidden">
               <label for="f-brand">Брэнд<input id="f-brand" maxlength="30" placeholder="Workman"></label>
               <label for="f-k">Зураггүй үеийн дүрс<select id="f-k"></select></label>
               <label for="f-c">Дүрсний өнгө<input id="f-c" type="color" value="#ff6a13"></label>
@@ -980,7 +980,7 @@ const renderGrid=()=>{
  $("grid").innerHTML=list.length?list.map(p=>{
   const sz=p.sizes;pick[p.id]=sz[0];
   const out=p.stock===0;
-  return `<article class="card"><div class="pic" data-open="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.n)} дэлгэрэнгүй">${look(p)}${out?`<span class="tag" style="background:#666">Дууссан</span>`:p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}${p.t!=null?`<span class="temp">${p.t}°C</span>`:""}</div>
+  return `<article class="card"><div class="pic" data-open="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.n)} дэлгэрэнгүй">${look(p)}${out?`<span class="tag" style="background:#666">Дууссан</span>`:p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}</div>
   <div class="body">${p.brand?`<small class="brand">${esc(p.brand)}</small>`:""}<h3 data-open="${esc(p.id)}" class="ptitle">${esc(p.n)}</h3>${p.d?`<p class="pdesc">${esc(p.d)}</p>`:""}
   <div class="price"><b>${mnt(p.p)}</b>${p.o>p.p?`<s>${mnt(p.o)}</s>`:""}</div>${(p.cols||[]).length?`<div class="cdots" title="${esc(p.cols.map(c=>c.n).join(", "))}">${p.cols.slice(0,7).map(c=>`<i style="background:${esc(c.h)}"></i>`).join("")}${p.cols.length>7?`<small>+${p.cols.length-7}</small>`:""}</div>`:""}
   ${out?"":`<p class="szline">Хэмжээ: ${sz.filter(s=>szLeft(p,s)!==0).map(esc).join(", ")}</p>`}${!out&&p.stock!=null&&p.stock<=3?`<p class="low">Сүүлийн ${p.stock} ширхэг</p>`:""}
@@ -1059,7 +1059,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("to").classLis
 let pmId=null,pmSz="",pmQ=1,pmCol="";
 const renderPm=()=>{const p=find(pmId);if(!p)return closePm();const out=p.stock===0;if(pmSz&&szLeft(p,pmSz)===0)pmSz="";const left=pmSz?szLeft(p,pmSz):Infinity;if(pmQ>left)pmQ=Math.max(1,left);
  const cols=p.cols||[],cimg=(cols.find(c=>c.n===pmCol)||{}).img;const gl=[...new Set([cimg,p.img,...(p.imgs||[])].filter(Boolean))];
- $("pmBody").innerHTML=`<div class="pmpic">${gl.length>1?`<div class="gal" id="gal">${gl.map((x,i)=>`<img src="${esc(imgSrc(x))}" alt="${esc(p.n)} ${i+1}" ${i?'loading="lazy"':""}>`).join("")}</div><span class="gcount" id="gcount">1 / ${gl.length}</span>`:gl.length?`<img src="${esc(imgSrc(gl[0]))}" alt="${esc(p.n)}">`:look(p)}${gl.length?`<span class="zhint">🔍 Дарж томруулах</span>`:""}${p.t!=null?`<span class="temp">${p.t}°C хүртэл дулаан</span>`:""}</div>
+ $("pmBody").innerHTML=`<div class="pmpic">${gl.length>1?`<div class="gal" id="gal">${gl.map((x,i)=>`<img src="${esc(imgSrc(x))}" alt="${esc(p.n)} ${i+1}" ${i?'loading="lazy"':""}>`).join("")}</div><span class="gcount" id="gcount">1 / ${gl.length}</span>`:gl.length?`<img src="${esc(imgSrc(gl[0]))}" alt="${esc(p.n)}">`:look(p)}${gl.length?`<span class="zhint">🔍 Дарж томруулах</span>`:""}</div>
  <div class="pminfo">${p.brand?`<small class="brand">${esc(p.brand)}</small>`:""}${p.sku?`<small class="msg pcode">Код: ${esc(p.sku)}</small>`:""}<h2 id="pmTitle">${esc(p.n)}</h2>
  <div class="price"><b>${mnt(p.p)}</b>${p.o>p.p?`<s>${mnt(p.o)}</s><span class="save">${mnt(p.o-p.p)} хямд</span>`:""}</div>
  ${p.d?`<p>${esc(p.d)}</p>`:""}
