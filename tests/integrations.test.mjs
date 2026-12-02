@@ -4,7 +4,7 @@ import { handle } from "../netlify/lib/core.mjs";
 import { callbackSig, orderMessage } from "../netlify/lib/integrations.mjs";
 
 const memStore = () => {
-  const m = new Map([["doc/products/p1", JSON.stringify({ n: "Хүрэм", p: 100000, active: true })], ["doc/config/shop", JSON.stringify({ free: 0 })]]);
+  const m = new Map([["doc/products/p1", JSON.stringify({ n: "Хүрэм", p: 100000, active: true })], ["doc/config/shop", JSON.stringify({ ship: 0 })]]);
   return {
     m,
     async get(k, o = {}) { if (!m.has(k)) return null; const v = m.get(k); return o.type === "json" ? JSON.parse(v) : v; },

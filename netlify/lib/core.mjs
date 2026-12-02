@@ -158,7 +158,8 @@ export async function priceOrder(store, d, now = Date.now()) {
   const shop = (await store.get("doc/config/shop", { type: "json" })) || {};
   const pick = d.method === "pick" && shop.pickup !== false;
   const after = sub - disc;
-  const ship = !sub || pick || after >= numv(shop.free ?? 300000) ? 0 : numv(shop.ship ?? 5000);
+  const free = numv(shop.free ?? 300000);
+  const ship = !sub || pick || (free > 0 && after >= free) ? 0 : numv(shop.ship ?? 5000);
   return { ...d, items, sub, disc, coupon, ship, total: after + ship, method: pick ? "pick" : d.method };
 }
 

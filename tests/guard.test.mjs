@@ -68,3 +68,10 @@ test("order lines carry the product code", async () => {
   await req(ctx, "write", { path: "orders/k1", op: "set", data: order("k1", { items: [{ id: "p1", n: "x", s: "L", q: 1, p: 1, sku: "FAKE" }] }) });
   assert.equal(JSON.parse(ctx.store.m.get("doc/orders/k1")).items[0].sku, "WM-0007");
 });
+
+test("free-shipping threshold 0 means delivery is always charged", async () => {
+  const ctx = { store: memStore(), env }; await seed(ctx.store);
+  await ctx.store.setJSON("doc/config/shop", { ship: 8000, free: 0, pickup: true });
+  const r = await (await req(ctx, "write", { path: "orders/f1", op: "set", data: order("f1", { items: [{ id: "p1", n: "x", s: "L", q: 5, p: 1 }] }) })).json();
+  assert.equal(r.ship, 8000); assert.equal(r.total, 508000);
+});

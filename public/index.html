@@ -561,7 +561,7 @@ video.hphoto{background:#000}
       <div class="step"><b>4</b><h3>Хүлээн авах</h3><p>УБ-д 24 цагт, аймагт 2–4 хоногт унаагаар хүргэнэ.</p></div>
     </div>
     <div class="two" style="margin-top:32px">
-      <div><h3 style="font-size:22px">Хүргэлтийн үнэ</h3><p>Улаанбаатар хотод <span class="v-ship">5,000₮</span>. <span class="v-free">300,000₮</span>-с дээш захиалгад үнэгүй. <span data-k="shipExtra">Аймаг руу унаанд тавьж өгнө, унааны төлбөрийг хүлээн авагч төлнө.</span></p></div>
+      <div><h3 style="font-size:22px">Хүргэлтийн үнэ</h3><p>Улаанбаатар хотод <span class="v-ship">5,000₮</span>. <span class="freeline"><span class="v-free">300,000₮</span>-с дээш захиалгад үнэгүй. </span><span data-k="shipExtra">Аймаг руу унаанд тавьж өгнө, унааны төлбөрийг хүлээн авагч төлнө.</span></p></div>
       <div><h3 style="font-size:22px">Төлбөрийн хэлбэр</h3><div class="pay" id="payPills"><span>QPay</span><span>Дансаар</span><span>Бэлнээр</span></div></div>
     </div>
   </div>
@@ -720,7 +720,7 @@ video.hphoto{background:#000}
           </div></div>
           <div class="card2" style="margin-bottom:18px"><h3>Хүргэлт</h3><div class="fgrid">
             <label for="s-ship">Хүргэлтийн үнэ, ₮<input id="s-ship" type="number" min="0" step="500"></label>
-            <label for="s-free">Үнэгүй хүргэлтийн доод дүн, ₮<input id="s-free" type="number" min="0" step="1000"></label>
+            <label for="s-free">Үнэгүй хүргэлтийн доод дүн, ₮ (0 бол үнэгүй хүргэлт байхгүй)<input id="s-free" type="number" min="0" step="1000"></label>
             <label for="s-dhours">Хүргэлтийн цаг<input id="s-dhours" maxlength="40"></label>
             <label class="check" for="s-pick" style="align-self:end"><input id="s-pick" type="checkbox"> Дэлгүүрээс очиж авах боломжтой</label>
           </div></div>
@@ -992,7 +992,7 @@ const mth=()=>(document.querySelector("input[name=mth]:checked")||{}).value==="p
 const payVal=()=>(document.querySelector("input[name=payr]:checked")||{}).value||CFG.pays[0]||"";
 const totals=()=>{const sub=cart.reduce((a,c)=>{const p=find(c.id);return a+(p?p.p*c.q:0)},0);
  let disc=0;if(cp&&sub>=num(cp.min))disc=cp.type==="amt"?Math.min(num(cp.val),sub):Math.round(sub*num(cp.val)/100);
- const after=sub-disc,ship=!sub||mth()==="pick"||after>=CFG.free?0:CFG.ship;return{sub,disc,ship,total:after+ship}};
+ const after=sub-disc,ship=!sub||mth()==="pick"||(CFG.free>0&&after>=CFG.free)?0:CFG.ship;return{sub,disc,ship,total:after+ship}};
 let step=1;
 const cartCount=()=>cart.reduce((a,b)=>a+b.q,0);
 const renderCart=()=>{
@@ -1002,7 +1002,7 @@ const renderCart=()=>{
   :`<div class="cempty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l1 4H6zM5 9h14l-1.2 11H6.2z"/></svg><b>Сагс хоосон байна</b><span>Таалагдсан бараагаа сонгоод “Сагсанд нэмэх” дарна уу.</span><button class="btn o" type="button" data-shop="1">Бараа үзэх</button></div>`;
  const t=totals();$("sum").textContent=mnt(t.total);
  const left=CFG.free-(t.sub-t.disc);
- $("brk").innerHTML=t.sub?`Бараа ${mnt(t.sub)}${t.disc?` · хямдрал −${mnt(t.disc)}`:""} · ${mth()==="pick"?"очиж авна":t.ship?"хүргэлт "+mnt(t.ship):"хүргэлт үнэгүй"}${step===1&&mth()!=="pick"&&t.ship&&left>0?`<br><span class="hint">Дахиад ${mnt(left)}-н бараа авбал хүргэлт үнэгүй</span>`:""}`:"";
+ $("brk").innerHTML=t.sub?`Бараа ${mnt(t.sub)}${t.disc?` · хямдрал −${mnt(t.disc)}`:""} · ${mth()==="pick"?"очиж авна":t.ship?"хүргэлт "+mnt(t.ship):"хүргэлт үнэгүй"}${step===1&&mth()!=="pick"&&t.ship&&CFG.free>0&&left>0?`<br><span class="hint">Дахиад ${mnt(left)}-н бараа авбал хүргэлт үнэгүй</span>`:""}`:"";
  $("dfoot").hidden=step===3||!cart.length;
  $("go2").hidden=step!==1;$("sendBtn").hidden=step!==2;
  $("mbar").hidden=!n||document.body.classList.contains("admin");
@@ -1018,7 +1018,7 @@ const setStep=s=>{step=s;
 const applyCfg=()=>{
  document.querySelectorAll(".shopname").forEach(e=>e.textContent=CFG.name);
  const set=(c,v)=>document.querySelectorAll(c).forEach(e=>e.textContent=v);
- set(".v-phone",CFG.phone);set(".v-fb",CFG.fb);set(".v-addr",CFG.addr);set(".v-hours",CFG.hours);set(".v-ship",mnt(CFG.ship));set(".v-free",mnt(CFG.free));
+ set(".v-phone",CFG.phone);set(".v-fb",CFG.fb);set(".v-addr",CFG.addr);set(".v-hours",CFG.hours);set(".v-ship",mnt(CFG.ship));set(".v-free",mnt(CFG.free));document.querySelectorAll(".freeline").forEach(e=>e.hidden=!(CFG.free>0));
  $("payPills").innerHTML=CFG.pays.map(p=>`<span>${esc(p)}</span>`).join("");
  const an=$("ann");an.hidden=!CFG.announce;an.textContent=CFG.announce;
  $("pickLbl").hidden=!CFG.pickup;if(!CFG.pickup)document.querySelector("input[name=mth][value=del]").checked=true;

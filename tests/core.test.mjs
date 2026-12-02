@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { handle, CHUNK } from "../netlify/lib/core.mjs";
 
 const memStore = () => {
-  const m = new Map([["doc/products/p1", JSON.stringify({ n: "Хүрэм", p: 189000, active: true })], ["doc/config/shop", JSON.stringify({ free: 0 })]]);
+  const m = new Map([["doc/products/p1", JSON.stringify({ n: "Хүрэм", p: 189000, active: true })], ["doc/config/shop", JSON.stringify({ ship: 0 })]]);
   return {
     m,
     async get(k, o = {}) {
